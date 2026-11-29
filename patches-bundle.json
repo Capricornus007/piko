@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-29T13:44:52",
-  "description": "## [3.12.12](https://github.com/Capricornus007/piko/compare/v3.12.11...v3.12.12) (2026-11-29)\n\n### 🐛 Bug Fixes\n\n* **x46:** DynamicColor 改吃 X 自帶 dark_primary，修 framework 缺 primary30 連坐 ([ae5c210](https://github.com/Capricornus007/piko/commit/ae5c2106e85ac12f8bc44144ecae4edd4b769093))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.12/patches-3.12.12.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.12/patches-3.12.12.mpp.asc",
-  "version": "3.12.12"
+  "created_at": "2026-11-29T15:33:35",
+  "description": "## [3.12.13](https://github.com/Capricornus007/piko/compare/v3.12.12...v3.12.13) (2026-11-29)\n\n### 🐛 Bug Fixes\n\n* **x46:** ExtMediaEntityPatch 指紋失效改容錯 + extension 用已知欄位 e fallback ([4c3b3f6](https://github.com/Capricornus007/piko/commit/4c3b3f692a6122252aedde8279fcd07fc0c1ae61))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.13/patches-3.12.13.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.13/patches-3.12.13.mpp.asc",
+  "version": "3.12.13"
 }

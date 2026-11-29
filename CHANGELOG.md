@@ -1,3 +1,9 @@
+## [3.12.13](https://github.com/Capricornus007/piko/compare/v3.12.12...v3.12.13) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **x46:** ExtMediaEntityPatch 指紋失效改容錯 + extension 用已知欄位 e fallback ([4c3b3f6](https://github.com/Capricornus007/piko/commit/4c3b3f692a6122252aedde8279fcd07fc0c1ae61))
+
 ## [3.12.12](https://github.com/Capricornus007/piko/compare/v3.12.11...v3.12.12) (2026-11-29)
 
 ### 🐛 Bug Fixes
