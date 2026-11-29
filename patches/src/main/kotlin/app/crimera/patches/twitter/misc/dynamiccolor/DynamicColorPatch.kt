@@ -72,7 +72,12 @@ val dynamicColorPatch =
                 mapOf(
                     "twitter_blue" to "@color/m3_sys_color_dynamic_dark_primary",
                     "twitter_blue_fill_pressed" to "@color/m3_sys_color_dynamic_dark_primary_container",
-                    "twitter_blue_opacity_30" to "@color/material_dynamic_primary30",
+                    // 2026-11-29: Android 37 framework 無 material_dynamic_primary30，
+                    // reandroid 重建 resource table 時會 "Resource not found" 整包失敗，
+                    // 連帶 Native translator / Share Tweet as Image 一起失敗。
+                    // 改用 X 自身已存在的 m3_sys_color_dynamic_dark_primary
+                    // （同 map 的 twitter_blue 也在用，100% 可解析）。
+                    "twitter_blue_opacity_30" to "@color/m3_sys_color_dynamic_dark_primary",
                     "twitter_blue_opacity_50" to "@color/material_dynamic_primary40",
                     "twitter_blue_opacity_58" to "@color/material_dynamic_primary50",
                     "deep_transparent_twitter_blue" to "@color/m3_sys_color_dynamic_dark_primary_container",
