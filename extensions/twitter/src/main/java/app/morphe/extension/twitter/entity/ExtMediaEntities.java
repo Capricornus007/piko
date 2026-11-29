@@ -52,12 +52,25 @@ public class ExtMediaEntities extends Debug{
     public ArrayList<Media> getVideos() throws Exception {
         ArrayList<Media> videoArrayList = new ArrayList<>();
 
-        Object mediaVideoInfoEntityObject = super.getField("fieldname");
-        if(mediaVideoInfoEntityObject==null) return videoArrayList;
-
-        Debug mediaVideoInfoEntity = new Debug(mediaVideoInfoEntityObject);
-
-        Object videoVariantObject = mediaVideoInfoEntity.getField("c");
+        // 2026-11-30: 12.46.1 的 ExtMediaEntityPatch 指紋失效（R8 混淆），
+        // patch 再也無法把 "fieldname"/"c" 改寫成真實欄位名。12.46.1 的
+        // getExtendedMediaEntities() 丟進來的 item 本身就是 MediaContentVideo
+        // (com.x.models.y4)，其 variants 欄位混淆為 "e"。保留原本反射優先，
+        // 失敗時改用新結構，讓影片下載功能在 12.46.1 恢復。
+        Object mediaVideoInfoEntityObject = null;
+        Object videoVariantObject = null;
+        try {
+            mediaVideoInfoEntityObject = super.getField("fieldname");
+            if (mediaVideoInfoEntityObject != null) {
+                videoVariantObject = new Debug(mediaVideoInfoEntityObject).getField("c");
+            }
+        } catch (Throwable ignored) {
+            // 12.46.1: 注入點還在但沒被改寫 → 反射拿不到，走 fallback。
+        }
+        if (videoVariantObject == null) {
+            // item 本身就是 y4；變體 list 在欄位 e。
+            videoVariantObject = this.getField("e");
+        }
         if(videoVariantObject==null) return videoArrayList;
 
         int type = 1;
