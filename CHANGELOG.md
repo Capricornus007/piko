@@ -1,3 +1,9 @@
+## [3.12.12](https://github.com/Capricornus007/piko/compare/v3.12.11...v3.12.12) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **x46:** DynamicColor 改吃 X 自帶 dark_primary，修 framework 缺 primary30 連坐 ([ae5c210](https://github.com/Capricornus007/piko/commit/ae5c2106e85ac12f8bc44144ecae4edd4b769093))
+
 ## [3.12.11](https://github.com/Capricornus007/piko/compare/v3.12.10...v3.12.11) (2026-11-27)
 
 ### 🐛 Bug Fixes

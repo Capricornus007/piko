@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-27T17:55:48",
-  "description": "## [3.12.11](https://github.com/Capricornus007/piko/compare/v3.12.10...v3.12.11) (2026-11-27)\n\n### 🐛 Bug Fixes\n\n* **x46:** 修 morphe twitter 剩餘兩失敗點——note tweet 內文合併進 getText、array 補 4 個真失效 string ([ecf5937](https://github.com/Capricornus007/piko/commit/ecf593756b1eb072e9d02292b3f09225a169b371))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.11/patches-3.12.11.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.11/patches-3.12.11.mpp.asc",
-  "version": "3.12.11"
+  "created_at": "2026-11-29T13:44:52",
+  "description": "## [3.12.12](https://github.com/Capricornus007/piko/compare/v3.12.11...v3.12.12) (2026-11-29)\n\n### 🐛 Bug Fixes\n\n* **x46:** DynamicColor 改吃 X 自帶 dark_primary，修 framework 缺 primary30 連坐 ([ae5c210](https://github.com/Capricornus007/piko/commit/ae5c2106e85ac12f8bc44144ecae4edd4b769093))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.12/patches-3.12.12.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.12/patches-3.12.12.mpp.asc",
+  "version": "3.12.12"
 }
