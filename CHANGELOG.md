@@ -1,3 +1,9 @@
+## [3.12.21](https://github.com/Capricornus007/piko/compare/v3.12.20...v3.12.21) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **twitter:** TwitterUser toString 指紋更新到 12.48（第五輪） ([90ad67d](https://github.com/Capricornus007/piko/commit/90ad67d95d37a5c019a7036a7d9bc80b963e69af))
+
 ## [3.12.20](https://github.com/Capricornus007/piko/compare/v3.12.19...v3.12.20) (2026-11-30)
 
 ### 🐛 Bug Fixes
