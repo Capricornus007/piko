@@ -47,16 +47,17 @@ private object DownloadPatchFingerprint : Fingerprint(
     strings = listOf("download_video"),
 )
 
-// 2026-11-26：immersive bottom sheet 的可下載旗標改在 k8.java:161 以
-// new l3(Float, Z, String, String) 建構（boolean = d() 可下載）。在
-// invoke-direct 前把 boolean 參數暫存器 const 1 即強制顯示下載選項。
+// 2026-12-01（X 12.48.0）：k8/l3 混淆名被重用（k8 現為 video clip trimmer、
+// l3 現為 l3(String)）。immersive 可下載旗標建構點搬到 m8.invoke 內的
+// new m3(Float, boolean, String, String)（m8.java:125），boolean = y4.j。
+// 參數個數/順序不變，注入 const/4 1 機制照樣。
 private object ImmersiveBottomSheetPatchFingerprint : Fingerprint(
-    definingClass = "Lcom/x/android/main/helpers/k8;",
+    definingClass = "Lcom/x/android/main/helpers/m8;",
     filters =
         listOf(
             methodCall(
                 opcode = Opcode.INVOKE_DIRECT,
-                definingClass = "Lcom/x/video/tab/l3;",
+                definingClass = "Lcom/x/video/tab/m3;",
                 name = "<init>",
                 parameters =
                     listOf(
