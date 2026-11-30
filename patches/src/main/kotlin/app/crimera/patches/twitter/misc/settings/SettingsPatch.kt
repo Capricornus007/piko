@@ -52,9 +52,16 @@ val settingsPatch =
             // UrlInterpreterActivity 已移除，http/https deeplink 改由
             // MainActivity 的 VIEW intent-filter 接收（與 HandleCustomDeepLinksPatch
             // 同一錨點、不同擴展方法，互不衝突）。
+            // 注意：不能用 p0。morphe-patcher 的 InlineSmaliCompiler 收到的
+            // parameters 是空字串，p0 會被算成超出 register 範圍而讓 smali
+            // 解析出空 class（Collection is empty）。實測 12.48.0-beta.01 的
+            // MainActivity.onCreate 有 20 registers，第一條指令
+            // move-object/from16 v1, v18 後 iget-object MainActivity.f 用 v1，
+            // 證明 v18 才是 this；v19/p0 是 savedInstanceState Bundle。
+            // v18 > v15，smali 必須用 invoke-static/range，否則解析失敗。
             PikoDeeplinkFingerprint.method.addInstruction(
                 0,
-                "invoke-static {p0}, $DEEPLINK_HOOK_CLASS->deeplink(Landroid/app/Activity;)Z",
+                "invoke-static/range {v18}, $DEEPLINK_HOOK_CLASS->deeplink(Landroid/app/Activity;)Z",
             )
 
             twitterInitHook.fingerprint.method.addInstruction(

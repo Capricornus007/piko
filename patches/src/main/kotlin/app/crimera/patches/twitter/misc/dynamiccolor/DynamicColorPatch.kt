@@ -55,10 +55,10 @@ val dynamicColorPatch =
                     "ps__twitter_blue" to "@color/twitter_blue",
                     "twitter_blue" to "@color/m3_sys_color_dynamic_light_primary",
                     "twitter_blue_fill_pressed" to "@color/m3_sys_color_dynamic_light_primary_container",
-                    "twitter_blue_opacity_30" to "@color/material_dynamic_primary95",
-                    "twitter_blue_opacity_50" to "@color/material_dynamic_primary90",
-                    "twitter_blue_opacity_58" to "@color/material_dynamic_primary80",
-                    "deep_transparent_twitter_blue" to "@color/material_dynamic_primary90",
+                    "twitter_blue_opacity_30" to "@color/m3_sys_color_dynamic_light_primary_container",
+                    "twitter_blue_opacity_50" to "@color/m3_sys_color_dynamic_light_primary_container",
+                    "twitter_blue_opacity_58" to "@color/m3_sys_color_dynamic_light_primary",
+                    "deep_transparent_twitter_blue" to "@color/m3_sys_color_dynamic_light_primary_container",
                 ).forEach { (name, value) ->
                     val colorElement = document.createElement("color")
                     colorElement.setAttribute("name", name)
@@ -72,14 +72,13 @@ val dynamicColorPatch =
                 mapOf(
                     "twitter_blue" to "@color/m3_sys_color_dynamic_dark_primary",
                     "twitter_blue_fill_pressed" to "@color/m3_sys_color_dynamic_dark_primary_container",
-                    // 2026-11-29: Android 37 framework 無 material_dynamic_primary30，
-                    // reandroid 重建 resource table 時會 "Resource not found" 整包失敗，
-                    // 連帶 Native translator / Share Tweet as Image 一起失敗。
-                    // 改用 X 自身已存在的 m3_sys_color_dynamic_dark_primary
-                    // （同 map 的 twitter_blue 也在用，100% 可解析）。
+                    // 2026-11-29: Android 37 framework 無 material_dynamic_primary*，
+                    // reandroid 重建 resource table 時會 "Resource not found" 整包失敗。
+                    // 改用 X 自身已存在的 m3_sys_color_dynamic_dark_primary/primary_container
+                    // （同系列其他地方也在用，100% 可解析）。
                     "twitter_blue_opacity_30" to "@color/m3_sys_color_dynamic_dark_primary",
-                    "twitter_blue_opacity_50" to "@color/material_dynamic_primary40",
-                    "twitter_blue_opacity_58" to "@color/material_dynamic_primary50",
+                    "twitter_blue_opacity_50" to "@color/m3_sys_color_dynamic_dark_primary",
+                    "twitter_blue_opacity_58" to "@color/m3_sys_color_dynamic_dark_primary_container",
                     "deep_transparent_twitter_blue" to "@color/m3_sys_color_dynamic_dark_primary_container",
                 ).forEach { (name, value) ->
                     val colorElement = document.createElement("color")
