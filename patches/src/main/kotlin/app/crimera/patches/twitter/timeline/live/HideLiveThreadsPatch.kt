@@ -23,14 +23,20 @@ import com.android.tools.smali.dexlib2.Opcode
 // 舊 JsonFleetsTimelineResponse → com.x.http.spaces.FleetlineApiResponse(r0)，
 // 渲染為 com.x.spaces.ui.home.o 的 Spaces bar 橫條；三方證據（jadx+dex+UI 入口）俱在。
 //
-// 注入點選唯一 mapper com.x.spaces.bar.q.f(ApiFleetThread,Map,Map):e——
-// 它被 fetch(q.c) 與 cache(q.d) 兩條路徑共用，兩處呼叫端都內建 if-eqz null
-// 檢查；讓 f() 在開關開啟時回 null 即同時清空兩條路徑的 items，不需在三個
-// com.x.spaces.model.f0 建構點分別清 list（那樣會漏兩處）。
+// 2026-12-01（X 12.48.0）：q 被掏空成 ContinuationImpl，mapper 搬到
+// com.x.spaces.bar.w.f(ApiFleetThread=com.x.http.spaces.i, Map, Map):e；
+// 唯一呼叫端 w.java:183-186 仍有 if-null 守衛，回 null 即可清空 fetch/cache。
+// 舊 clock.d.J 靜態 filter 已不復存在，改認 kotlin.text.l.g0（blank 檢查）。
 private object SpacesBarThreadMapperFingerprint : Fingerprint(
-    definingClass = "Lcom/x/spaces/bar/q;",
+    definingClass = "Lcom/x/spaces/bar/w;",
     name = "f",
     returnType = "Lcom/x/spaces/model/e;",
+    parameters =
+        listOf(
+            "Lcom/x/http/spaces/i;",
+            "Ljava/util/Map;",
+            "Ljava/util/Map;",
+        ),
     filters =
         listOf(
             methodCall(
@@ -40,8 +46,8 @@ private object SpacesBarThreadMapperFingerprint : Fingerprint(
             ),
             methodCall(
                 opcode = Opcode.INVOKE_STATIC,
-                definingClass = "Lcom/x/clock/d;",
-                name = "J",
+                definingClass = "Lkotlin/text/l;",
+                name = "g0",
             ),
         ),
 )
@@ -58,8 +64,8 @@ val hideLiveThreadsPatch =
             val method = SpacesBarThreadMapperFingerprint.method
             val first = method.instructions.first()
 
-            // 方法開頭插入：開關開啟 → 直接回傳 null（呼叫端 q.c/q.d 的
-            // if-eqz 已有「略過此 item」語意）。v0 在原 idx 0 會被 v18
+            // 方法開頭插入：開關開啟 → 直接回傳 null（呼叫端 w.java:183-186 的
+            // if-null 守衛已有「略過此 item」語意）。v0 在原 idx 0 會被
             // 還原，故此處借用 v0 存 boolean 安全。
             method.addInstructionsWithLabels(
                 0,

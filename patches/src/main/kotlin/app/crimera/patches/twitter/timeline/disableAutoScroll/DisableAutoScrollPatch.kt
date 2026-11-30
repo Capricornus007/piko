@@ -17,11 +17,9 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.smali.ExternalLabel
 
-// X 12.46.1：舊 cold-start 錨點（applicationManager / releaseCompletable /
-// home_timeline_disable_home_scroll_position_restoration_on_cold_launch_enabled 等）
-// 已從 dex 物理移除，全部改以 resume-position 決策與 cold-start 請求為錨。
-//
-// e.a(u)Z：是否要在 cold-start 恢復時間軸位置。
+// X 12.48.0：混淆槽位搬移，e.a 參數 u→v、h.e 參數 h6→i6（u/h6 降為 serializer
+// holder，主體搬到 v/i6）。方法本體、兩個開關字串完全不變，只改參數型別。
+// e.a(v)Z：是否要在 cold-start 恢復時間軸位置。
 // 原始邏輯為 FOR_YOU + x_android_timeline_resume_position_enabled +
 // 快取位置未逾 x_android_timeline_resume_position_max_age_minutes → true。
 // 開關開啟時直接回 false，等同「不恢復位置、從頭開始」。
@@ -29,14 +27,14 @@ private object ResumePositionDecisionFingerprint : Fingerprint(
     definingClass = "Lcom/x/urt/features/e;",
     name = "a",
     returnType = "Z",
-    parameters = listOf("Lcom/x/models/timelines/u;"),
+    parameters = listOf("Lcom/x/models/timelines/v;"),
     filters = listOf(
         string("x_android_timeline_resume_position_enabled"),
         string("x_android_timeline_resume_position_max_age_minutes"),
     ),
 )
 
-// h.e(h6,Z)V：cold-start For You 請求。z 會傳入 h.b(h6,z,...) 與快取狀態 b，
+// h.e(i6,Z)V：cold-start For You 請求。z 會傳入 h.b(i6,z,...) 與快取狀態 b，
 // z=true → 讀取 FOR_YOU 快取並用 VIEWPORT_AWARE_AUTO_REFRESH（保留捲動位置），
 // z=false → 略過快取讀取並用 AUTO_REFRESH（從頭載入）。
 // 開關開啟時把 p2 強制為 false，雙重確保不自動捲動。
@@ -44,7 +42,7 @@ private object ColdStartForYouRequestFingerprint : Fingerprint(
     definingClass = "Lcom/x/repositories/home/h;",
     name = "e",
     returnType = "V",
-    parameters = listOf("Lcom/x/models/h6;", "Z"),
+    parameters = listOf("Lcom/x/models/i6;", "Z"),
     filters = listOf(
         string("ColdStartForYouTimelineRequest"),
     ),
