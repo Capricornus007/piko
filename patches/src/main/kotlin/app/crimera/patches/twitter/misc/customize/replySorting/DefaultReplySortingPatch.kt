@@ -21,16 +21,15 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 
-// 2026-11-26：12.46.1-prod 移除了 com/twitter/tweetview/focal/ui/replysorting 與
-// "reply_sorting_enabled"/"reply_sorting"/"controller_data" 字串（dex 二進位 grep 已不存在）。
-// 回覆排序 enum 改為 com.x.models.ff（原名 com.x.models.TimelineRankingMode，
-// Recency/Relevance/Likes，見 com/x/cards/impl/feedback/a.java case 19 的 serializer 名）。
-// 預設值在貼文詳情 VM com.x.postdetail.r 建構子中以 InstanceKeeper key
-// "post_detail_reply_ranking_mode" 初始化，預設 ff.Relevance（classes7.dex r.<init>
-// 指令 146-152：const-string → instancekeeper get → if-null → sget ff.Relevance → f3.c）；
-// 使用者變更排序時走 r.Z(ff)（原 onReplyRankingModeChanged，由 com.x.postdetail.j.invoke 呼叫）。
+// 2026-12-01（X 12.48.0）：R8 重新指派混淆名——舊 VM com.x.postdetail.r 變成
+// SuspendLambda；排序邏輯搬到 com.x.postdetail.t，enum com.x.models.ff 被
+// TimelinePromotedMetadata 占用、真正排序 enum 改為 com.x.models.gf
+// (Recency/Relevance/Likes，序列化名仍 com.x.models.TimelineRankingMode)。
+// 預設值在 t.<init> 的 InstanceKeeper key "post_detail_reply_ranking_mode" 初始化
+// 為 gf.Relevance（t.java:241-247）；使用者變更走 t.X(gf)（t.java:593）。
 private object ReplySortingDefaultFinderFingerprint : Fingerprint(
-    definingClass = "Lcom/x/postdetail/r;",
+    definingClass = "Lcom/x/postdetail/t;",
+    name = "<init>",
     strings =
         listOf(
             "post_detail_reply_ranking_mode",
@@ -38,11 +37,11 @@ private object ReplySortingDefaultFinderFingerprint : Fingerprint(
 )
 
 private object ReplySortingLastSelectedFinderFingerprint : Fingerprint(
-    definingClass = "Lcom/x/postdetail/r;",
-    name = "Z",
+    definingClass = "Lcom/x/postdetail/t;",
+    name = "X",
     parameters =
         listOf(
-            "Lcom/x/models/ff;",
+            "Lcom/x/models/gf;",
         ),
     returnType = "V",
 )
@@ -56,14 +55,15 @@ val defaultReplySortingPatch =
         dependsOn(settingsPatch)
 
         execute {
-            // 覆寫預設排序：r.<init> 中第一個讀取 ff enum 常數的 sget-object
-            // （即 state flow 的預設值 ff.Relevance），改為由 piko 偏好設定提供。
+            // 覆寫預設排序：t.<init> 中第一個讀取 gf enum 常數的 sget-object
+            // （即 state flow 的預設值 gf.Relevance），改為由 piko 偏好設定提供。
+
             val defaultMethod = ReplySortingDefaultFinderFingerprint.method
             val defaultInstructions = defaultMethod.instructions
             val loc =
                 defaultInstructions.first {
                     it.opcode == Opcode.SGET_OBJECT &&
-                        (it.getReference<FieldReference>()?.definingClass == "Lcom/x/models/ff;")
+                        (it.getReference<FieldReference>()?.definingClass == "Lcom/x/models/gf;")
                 }.location.index
             val rClass = defaultMethod.getInstruction<ReferenceInstruction>(loc).reference as FieldReference
             val r0 = defaultMethod.getInstruction<OneRegisterInstruction>(loc).registerA
@@ -77,13 +77,13 @@ val defaultReplySortingPatch =
                 """.trimIndent(),
             )
 
-            // 記錄使用者最後選擇：r.Z(ff) 是排序變更的唯一入口，開頭把列舉名稱寫入 piko 偏好。
+            // 記錄使用者最後選擇：t.X(gf) 是排序變更的唯一入口，開頭把列舉名稱寫入 piko 偏好。
             val method2 = ReplySortingLastSelectedFinderFingerprint.method
             val ffParamRegister = method2.implementation!!.registerCount - 1
             method2.addInstructions(
                 0,
                 """
-                invoke-virtual {v$ffParamRegister}, Lcom/x/models/ff;->name()Ljava/lang/String;
+                invoke-virtual {v$ffParamRegister}, Lcom/x/models/gf;->name()Ljava/lang/String;
                 move-result-object v0
                 invoke-static {v0}, $PREF_DESCRIPTOR;->setReplySortFilter(Ljava/lang/String;)V
                 """.trimIndent(),

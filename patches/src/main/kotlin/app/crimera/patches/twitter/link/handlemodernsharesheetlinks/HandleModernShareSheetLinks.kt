@@ -22,10 +22,11 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import java.util.logging.Logger
 
 internal object NewShareSheetLinkFingerprint : Fingerprint(
-    // 12.46.1: R8 renamed the sharesheet class to com/x/dms/components/sharesheet/l and
-    // the two old anchors ("tweet-" + the status url) no longer live in one method.
-    // Lock the class plus the single status string instead (only <init> contains it).
-    definingClass = "Lcom/x/dms/components/sharesheet/l;",
+    // 2026-12-01（X 12.48.0）：l 被掏空成 ContinuationImpl，分享連結組裝邏輯
+    // （status URL 字串、E 欄位、ShareTarget 載入）全搬到 m.<init>（m.java:122/182/210）。
+    // ShareTarget 從 l0(enum) 改為 m0，真正的 ContextualPost 是 com.x.models.s1
+    // （r1 現在只是 s1 的 Companion serializer）。鎖 class + 唯一 status 字串。
+    definingClass = "Lcom/x/dms/components/sharesheet/m;",
     strings = listOf("https://x.com/i/status/"),
 )
 
@@ -42,30 +43,27 @@ val handleModernShareSheetLinks =
             // Checks in case someone uses this patch pre-11.4x.xx
             if (is_11_40_or_greater) {
                 NewShareSheetLinkFingerprint.method.apply {
-                    // 12.46.1: the final link is stored into l->E right after being built
-                    // (right after the o8.k prefix join / v5.getUrl branch). Hook there and
-                    // pass ShareTarget.d -- the obfuscated ContextualPost (com.x.models.r1,
-                    // whose toString still says "ContextualPost(canonicalPost=...)") -- to the
-                    // extension as a plain Object. The extension resolves the author screen
-                    // name reflectively, so no reference to the now-missing
-                    // "Lcom/x/models/ContextualPost;" class is emitted into the dex.
+                    // 12.48.0: 最終連結存進 m->E（m.java:210），緊接 o8.k 前綴接合後。
+                    // ShareTarget 改成 m0，其 d 欄位存 com.x.models.s1（真正的
+                    // ContextualPost，toString 仍說 "ContextualPost(canonicalPost=...)"）。
+                    // extension 以反射解析作者，不在 dex 參考已消失的 ContextualPost class。
                     val linkStoreIndex =
                         instructions.indexOfFirst {
                             it.opcode == Opcode.IPUT_OBJECT &&
                                 it.getReference<FieldReference>()?.let { ref ->
-                                    ref.definingClass == "Lcom/x/dms/components/sharesheet/l;" && ref.name == "E"
+                                    ref.definingClass == "Lcom/x/dms/components/sharesheet/m;" && ref.name == "E"
                                 } == true
                         }
-                    require(linkStoreIndex >= 0) { "12.46.1: l->E link store not found" }
+                    require(linkStoreIndex >= 0) { "12.48.0: m->E link store not found" }
 
                     val postLoadIndex =
                         instructions.indexOfFirst {
                             it.opcode == Opcode.IGET_OBJECT &&
                                 it.getReference<FieldReference>()?.let { ref ->
-                                    ref.definingClass == "Lcom/x/dms/components/sharesheet/l0;" && ref.name == "d"
+                                    ref.definingClass == "Lcom/x/dms/components/sharesheet/m0;" && ref.name == "d"
                                 } == true
                         }
-                    require(postLoadIndex >= 0) { "12.46.1: ShareTarget.d post load not found" }
+                    require(postLoadIndex >= 0) { "12.48.0: ShareTarget(m0).d post load not found" }
 
                     // IPUT_OBJECT registers: [source(value), destination(this)]
                     // IGET_OBJECT registers: [destination, source(object)]
@@ -77,7 +75,7 @@ val handleModernShareSheetLinks =
                     addInstructions(
                         linkStoreIndex,
                         """
-                        iget-object v$freeRegister, v$shareTargetRegister, Lcom/x/dms/components/sharesheet/l0;->d:Lcom/x/models/r1;
+                        iget-object v$freeRegister, v$shareTargetRegister, Lcom/x/dms/components/sharesheet/m0;->d:Lcom/x/models/s1;
                         invoke-static {v$freeRegister, v$linkRegister}, $PATCHES_DESCRIPTOR/links/Urls;->hookShareSheetLink(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;
                         move-result-object v$linkRegister
                         """.trimIndent(),

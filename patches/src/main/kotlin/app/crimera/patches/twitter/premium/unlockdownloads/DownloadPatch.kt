@@ -25,20 +25,22 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
-// 2026-11-26 重寫（採礦報告 /tmp/mining_entity_link.md）：舊 tweetview
-// mediaoptionssheet 大方法已隨 com.twitter.* 移除。新 premium 閘門在
-// com/x/video/tab/n0.i(d9)（n0.java:688）：invoke-virtual a0.g()（訂閱檢查）
-// → move-result vY → if-nez vY,:continue。const true 覆寫 vY 即繞過閘門。
-// （jadx n0.java:682-713 + subscriptions/a0.java:69 實錘）
+// 2026-12-01（X 12.48.0）：n0 被掏空成純資料類（零方法），premium 閘門與
+// download_video 字串搬到 com/x/video/tab/k0.i(o9)（k0.java:874/1216/1218）。
+// 訂閱檢查 a0.g() 回傳從 Z 改成 Flow(Le0;)，boolean 檢查改走 a0.f()Z。
+// 新閘門是反轉式 if(!a0.f()){upsell;return}，const true 覆寫 move-result
+// 照樣強制走 premium 路徑。
 private object DownloadPatchFingerprint : Fingerprint(
-    definingClass = "Lcom/x/video/tab/n0;",
+    definingClass = "Lcom/x/video/tab/k0;",
     name = "i",
+    parameters = listOf("Lcom/x/video/tab/o9;"),
+    returnType = "V",
     filters =
         listOf(
             methodCall(
                 opcode = Opcode.INVOKE_VIRTUAL,
                 definingClass = "Lcom/x/subscriptions/a0;",
-                name = "g",
+                name = "f",
                 returnType = "Z",
             ),
         ),
@@ -101,10 +103,14 @@ val downloadPatch =
 
         execute {
 
-            // 繞過 premium 閘門：a0.g() 的 move-result vY 之後 const 1，
-            // if-nez vY,:continue 恆跳 continue，upsell 分支永不執行。
+            // 繞過 premium 閘門：a0.f() 的 move-result vY 之後 const 1，
+            // 反轉式 if(!f()) 恆不進 upsell 分支。若指令順序與預期不符就大聲失敗，
+            // 不靜默注入到錯誤位置。
             DownloadPatchFingerprint.method.apply {
                 val gateIndex = DownloadPatchFingerprint.instructionMatches[0].index
+                check(instructions[gateIndex + 1].opcode == Opcode.MOVE_RESULT) {
+                    "DownloadGate: a0.f() 後非 MOVE_RESULT，指令順序已漂移，拒絕注入"
+                }
                 val reg = getInstruction<OneRegisterInstruction>(gateIndex + 1).registerA
                 addInstruction(
                     gateIndex + 2,
@@ -115,7 +121,7 @@ val downloadPatch =
             }
 
             // 舊 mediaoptionssheet 大方法已隨 com.twitter.* 物理移除（12.46.1），
-            // 其 premium 閘門已由上面 n0.i 的 a0.g() hook 覆蓋，可下載判斷由下面
+            // 其 premium 閘門已由上面 k0.i 的 a0.f() hook 覆蓋，可下載判斷由下面
             // y4/r4/u4 的 h() 覆蓋，immersive 選項由 k8 覆蓋——此段冗餘注入移除。
 
             // force downloadable：三個 s3.h() 實作（video/gif/其他）全部 const true

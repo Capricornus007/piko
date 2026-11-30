@@ -18,14 +18,13 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
 
-// 2026-11-27：X 12.46.1 把舊 android_compose_fab_menu_enabled 字串與
-// com.x.main.n0.b() 顯示開關物理移除。真正的 Compose FAB 根入口是
-// splitinstall/t.e(composer/fab/o, Function0, Modifier, Composer, I)，
-// 開頭呼叫靜態 t.U(...) 決定是否繪製（dex idx 62）。開關開啟時直接 return-void
-// 即跳過整棵 FAB Compose 樹，等價舊行為。
+// 2026-12-01（X 12.48.0）：R8 把 Compose/FAB 程式碼從 splitinstall/t 搬到
+// 姊妹 god class appupdate/b：入口 t.e → b.a(o,Function0,Modifier,Composer,I)，
+// gate t.U → b.U(o,Composer,I)Z（b.java:469/514/543）。t.e 現已與 FAB 無關。
+// 參數順序不變，開頭 return-void 注入照樣跳過整棵 FAB Compose 樹。
 private object HideFABFingerprint : Fingerprint(
-    definingClass = "Lcom/google/android/play/core/splitinstall/t;",
-    name = "e",
+    definingClass = "Lcom/google/android/play/core/appupdate/b;",
+    name = "a",
     returnType = "V",
     parameters =
         listOf(
@@ -39,7 +38,7 @@ private object HideFABFingerprint : Fingerprint(
         listOf(
             methodCall(
                 opcode = Opcode.INVOKE_STATIC,
-                definingClass = "Lcom/google/android/play/core/splitinstall/t;",
+                definingClass = "Lcom/google/android/play/core/appupdate/b;",
                 name = "U",
             ),
         ),

@@ -21,12 +21,13 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 
 // 2026-11-26：12.46.1-prod 的 JsonPageTabs 已消失，探索頁子 tab 改由
 // 伺服器 GraphQL UrpPageFragment 提供，經 URP 框架轉成 UrpTimeline 列表。
-// 新錨點 com/x/repositories/urp/b.a(rn1):List（classes7.dex，jadx b.java:21-65
-// + disas3 81 條指令實錘，見 /tmp/mining_exploretabs_deep.md）。
+// 新錨點 com/x/repositories/urp/b.a(mo1):List（classes7.dex，b.java:21-55）。
+// 2026-12-01：12.48 把參數從 rn1 換成 mo1(UrpPageFragment)；rn1 現為
+// OnTimelineReplaceEntry，與 tab 無關——只改參數型別即可，注入邏輯不變。
 private object CustomiseExploreTabsFingerprint : Fingerprint(
     definingClass = "Lcom/x/repositories/urp/b;",
     name = "a",
-    parameters = listOf("Lcom/x/android/main/fragment/rn1;"),
+    parameters = listOf("Lcom/x/android/main/fragment/mo1;"),
     returnType = "Ljava/util/List;",
 )
 

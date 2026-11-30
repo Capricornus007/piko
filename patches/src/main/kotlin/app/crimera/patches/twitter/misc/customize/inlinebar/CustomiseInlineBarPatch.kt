@@ -19,22 +19,22 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 
-// 2026-11-26：12.46.1-prod 移除 bookmarks_in_timelines_enabled 字符串，
-// 舊錨點全 dex 消失。新 inline actions 組裝在 Compose 方法
-// com/x/inlineactionbar/b.h(Function1,Function0,w1,Modifier,Composer,I)V
-// （jadx b.java:535-628、disas3 smali index 81-103 實錘，見
-// /tmp/mining_inlinebar_deep.md）。h() 內無 const-string，改用
-// definingClass + name + 完整 parameters + returnType 定位。
+// 2026-12-01（X 12.48.0）：舊 b.h(Function1,Function0,w1,Modifier,Composer,I)
+// 已消失（現在的 h 是 UndoRetweet popup，混淆名重用）；inline actions 組裝搬到
+// b.i(Function1,Function0,x1,Modifier,Z,Composer,I,I)V（b.java:607）。
+// Compose cache 寫入方法從 o0->w0 改為 o0->v0（b.java:682）。
 private object CustomiseInlineBarFingerprint : Fingerprint(
     definingClass = "Lcom/x/inlineactionbar/b;",
-    name = "h",
+    name = "i",
     parameters =
         listOf(
             "Lkotlin/jvm/functions/Function1;",
             "Lkotlin/jvm/functions/Function0;",
-            "Lcom/x/inlineactionbar/w1;",
+            "Lcom/x/inlineactionbar/x1;",
             "Landroidx/compose/ui/Modifier;",
+            "Z",
             "Landroidx/compose/runtime/Composer;",
+            "I",
             "I",
         ),
     returnType = "V",
@@ -54,7 +54,7 @@ val customiseInlineBarPatch =
             val instructions = method.instructions
 
             // 方案 B：攔 CollectionsKt.sortedWith(...) 的回傳 List（smali v6），
-            // 必須在 Compose cache 寫入 o0.w0() 之前——否則 recomposition 命中
+            // 必須在 Compose cache 寫入 o0.v0() 之前——否則 recomposition 命中
             // 快取會拿到未過濾的 list，設定失效（報告 §3.3）。
             val sortedWithIndex =
                 instructions
@@ -79,11 +79,11 @@ val customiseInlineBarPatch =
                     .first {
                         it.opcode == Opcode.INVOKE_VIRTUAL &&
                             (it as ReferenceInstruction).reference.toString()
-                                .contains("Landroidx/compose/runtime/o0;->w0") &&
+                                .contains("Landroidx/compose/runtime/o0;->v0") &&
                             it.location.index > sortedWithIndex
                     }
                     .location.index
-            require(resultIndex < cacheWrite) { "inlineBar 注入點必須在 Compose cache w0 之前" }
+            require(resultIndex < cacheWrite) { "inlineBar 注入點必須在 Compose cache v0 之前" }
 
             method.addInstructions(
                 resultIndex + 1,

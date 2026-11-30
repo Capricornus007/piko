@@ -1,3 +1,10 @@
+## [3.12.17](https://github.com/Capricornus007/piko/compare/v3.12.16...v3.12.17) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **twitter:** 修 9 個指紋以對齊 X 12.48.0-beta.01 的 R8 重排 ([3141db1](https://github.com/Capricornus007/piko/commit/3141db19d72924b3f2f0a2103e9c02a21e981858))
+* **twitter:** 修 TimelineTabs 指紋與 extension（X 12.48） ([e1328da](https://github.com/Capricornus007/piko/commit/e1328da1fb1aada708b3deea0710f8af769fe772))
+
 ## [3.12.16](https://github.com/Capricornus007/piko/compare/v3.12.15...v3.12.16) (2026-11-30)
 
 ### 🐛 Bug Fixes

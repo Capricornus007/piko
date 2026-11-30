@@ -61,15 +61,13 @@ internal object TweetShortTextFingerprint : Fingerprint(
     name = "getShortText",
 )
 
-// 2026-11-26：12.46.1 作者資訊從 u0(CanonicalPost) 上移到更高層
-// ni(author interface)：username=ni.D()、profile name=ni.getName()。
-// 舊的「u0 上一個方法內兩個 String getter + static 合併」結構全 dex 不存在
-// （jadx+dex smali+全 dex 引用掃描三方實錘，見 /tmp/mining_tweetnames_deep.md）。
-// 拆成三個 Fingerprint，各自抽混淆後方法名寫回 extension sentinel。
+// 2026-12-01：12.48 R8 把 ni 回收給 WorkExperienceEntry serializer，
+// author interface 搬到 si；方法名 g/D/a/getName 與 o8.k 全部不變，
+// 只改 definingClass（兩個指紋、四處 ni→si）。
 
 // A) username source：ni.g() 的 smali idx 0 = invoke-interface ni->D()
 internal object TweetUsernameGetterFingerprint : Fingerprint(
-    definingClass = "Lcom/x/models/ni;",
+    definingClass = "Lcom/x/models/si;",
     name = "g",
     parameters = listOf(),
     returnType = "Ljava/lang/String;",
@@ -77,7 +75,7 @@ internal object TweetUsernameGetterFingerprint : Fingerprint(
         listOf(
             methodCall(
                 opcode = Opcode.INVOKE_INTERFACE,
-                definingClass = "Lcom/x/models/ni;",
+                definingClass = "Lcom/x/models/si;",
                 name = "D",
                 returnType = "Ljava/lang/String;",
             ),
@@ -96,7 +94,7 @@ internal object TweetUsernameGetterFingerprint : Fingerprint(
 
 // B) profile name source：ni.a() 的 smali idx 0 = invoke-interface ni->getName()
 internal object TweetProfileNameGetterFingerprint : Fingerprint(
-    definingClass = "Lcom/x/models/ni;",
+    definingClass = "Lcom/x/models/si;",
     name = "a",
     parameters = listOf(),
     returnType = "Ljava/lang/String;",
@@ -104,7 +102,7 @@ internal object TweetProfileNameGetterFingerprint : Fingerprint(
         listOf(
             methodCall(
                 opcode = Opcode.INVOKE_INTERFACE,
-                definingClass = "Lcom/x/models/ni;",
+                definingClass = "Lcom/x/models/si;",
                 name = "getName",
                 returnType = "Ljava/lang/String;",
             ),
