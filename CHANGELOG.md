@@ -1,3 +1,9 @@
+## [3.12.14](https://github.com/Capricornus007/piko/compare/v3.12.13...v3.12.14) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **twitter:** 12.48.0-beta.01 deeplink smali 與 dynamic color framework 解析 ([02de60c](https://github.com/Capricornus007/piko/commit/02de60c1d11b6fba86b45b3a3384e817a463cc34))
+
 ## [3.12.13](https://github.com/Capricornus007/piko/compare/v3.12.12...v3.12.13) (2026-11-29)
 
 ### 🐛 Bug Fixes
