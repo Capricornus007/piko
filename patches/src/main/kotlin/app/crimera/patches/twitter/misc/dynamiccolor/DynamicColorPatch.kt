@@ -88,37 +88,8 @@ val dynamicColorPatch =
                 }
             }
 
-            document("res/values-v31/styles.xml").use { document ->
-                val standardStyle = document.createElement("style")
-                standardStyle.setAttribute("name", "PaletteStandard")
-                // 12.48.0-beta.01 宿主已移除 HorizonColorPaletteLight，保留 parent
-                // 會讓 morphe 重建 resource table 時找不到 style 而整包失敗。
-                // PaletteStandard 自己帶齊所有 abstractColor* item，不需要 parent。
-
-                mapOf(
-                    "abstractColorCellBackground" to "@color/m3_sys_color_dynamic_light_surface",
-                    "abstractColorCellBackgroundTranslucent" to "@color/m3_sys_color_dynamic_light_surface_container_low",
-                    "abstractColorDeepGray" to "@color/m3_sys_color_dynamic_light_on_surface_variant",
-                    "abstractColorDivider" to "@color/m3_sys_color_dynamic_light_outline_variant",
-                    "abstractColorFadedGray" to "@color/m3_sys_color_dynamic_light_surface_container",
-                    "abstractColorFaintGray" to "@color/m3_sys_color_dynamic_light_surface_container_low",
-                    "abstractColorHighlightBackground" to "@color/m3_sys_color_dynamic_light_surface_container_high",
-                    "abstractColorLightGray" to "@color/m3_sys_color_dynamic_light_outline_variant",
-                    "abstractColorLink" to "@color/twitter_blue",
-                    "abstractColorMediumGray" to "@color/m3_sys_color_dynamic_light_outline",
-                    "abstractColorText" to "@color/m3_sys_color_dynamic_light_on_surface",
-                    "abstractColorUnread" to "@color/m3_sys_color_dynamic_light_primary_container",
-                    "abstractElevatedBackground" to "@color/m3_sys_color_dynamic_light_surface_container_low",
-                    "abstractElevatedBackgroundShadow" to "@color/black_opacity_10",
-                ).forEach { (name, value) ->
-                    val styleElement = document.createElement("item")
-                    styleElement.setAttribute("name", name)
-                    styleElement.textContent = value
-                    standardStyle.appendChild(styleElement)
-                }
-
-                document.documentElement.appendChild(standardStyle)
-            }
+            // 12.48.0-beta.01 宿主已移除 HorizonColorPaletteLight / PaletteStandard；
+            // 兩者皆無任何引用，注入只會讓 morphe 重建 resource table 時失敗，故移除。
 
             // Dim and Lights out: without these overrides they keep their hard-coded navy
             // (#15202B) and gray backgrounds, so only the accent follows the palette.
