@@ -1,3 +1,10 @@
+## [3.12.18](https://github.com/Capricornus007/piko/compare/v3.12.17...v3.12.18) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **twitter:** 修 4 個連帶失配指紋（X 12.48 R8 名稱重用） ([c1680aa](https://github.com/Capricornus007/piko/commit/c1680aace534ba7753375e4504e73abb1f4150e0))
+* **twitter:** 修 TimelineHook 與 TimelineTabs（X 12.48 最後 2 個失敗指紋） ([d3fc41e](https://github.com/Capricornus007/piko/commit/d3fc41ee5da85efbe6719def9681f786c55c63c3))
+
 ## [3.12.17](https://github.com/Capricornus007/piko/compare/v3.12.16...v3.12.17) (2026-11-30)
 
 ### 🐛 Bug Fixes
