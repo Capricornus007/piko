@@ -53,15 +53,21 @@ val extMediaEntityPatch =
             }
 
             // ------------
+            // 2026-12-01（X 12.48.0）：舊 JsonAppStoreData class 已物理移除，
+            // 舊 finder 指紋 match 不到。仿 getVideos 的容錯： finder 還在就照舊
+            // 抽欄位名；失效時用 12.48 實測欄位 c（v4/s4 的 imageUrl，見
+            // extension fallback），讓圖片下載不因指紋失配整包紅。
             val imageFieldName =
-                ExtMediaGetImageMethodFinder.getFieldName(
-                    ExtMediaGetImageMethodFinder.method
-                        .instructions
-                        .last {
-                            it.opcode ==
-                                Opcode.IGET_OBJECT
-                        }.location.index,
-                )
+                try {
+                    ExtMediaGetImageMethodFinder.getFieldName(
+                        ExtMediaGetImageMethodFinder.method
+                            .instructions
+                            .last { it.opcode == Opcode.IGET_OBJECT }.location.index,
+                    )
+                } catch (e: Exception) {
+                    println("ExtMediaEntityPatch: 舊 image finder 在 12.48 失效，改用已知欄位 c")
+                    "c"
+                }
             ExtMediaGetImageFingerprint.changeFirstString(imageFieldName)
 // ------------
             val mediaResolutionFieldName =
