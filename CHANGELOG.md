@@ -1,3 +1,9 @@
+## [3.12.15](https://github.com/Capricornus007/piko/compare/v3.12.14...v3.12.15) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **twitter:** 移除 12.48 已不存在的 HorizonColorPaletteLight parent ([7257730](https://github.com/Capricornus007/piko/commit/7257730d46518c42548aafae68955cb61b8bd1d9))
+
 ## [3.12.14](https://github.com/Capricornus007/piko/compare/v3.12.13...v3.12.14) (2026-11-30)
 
 ### 🐛 Bug Fixes
