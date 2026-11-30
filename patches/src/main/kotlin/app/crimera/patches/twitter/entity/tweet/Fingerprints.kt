@@ -109,11 +109,13 @@ internal object TweetProfileNameGetterFingerprint : Fingerprint(
         ),
 )
 
-// C) author accessor：u0.d() → mh（給 extension 兩段式反射用）
+// C) author accessor：2026-12-01 X 12.48 R8 把 CanonicalPost u0→v0、
+// author 型別 mh→nh（u0/mh 降為 serializer Companion）。方法名 d 不變。
+// 此指紋一失配會讓整個 tweetEntityPatch 的 sentinel 注入全數跳過。
 internal object TweetAuthorAccessorFingerprint : Fingerprint(
-    definingClass = "Lcom/x/models/u0;",
+    definingClass = "Lcom/x/models/v0;",
     name = "d",
-    returnType = "Lcom/x/models/mh;",
+    returnType = "Lcom/x/models/nh;",
 )
 
 // Old "EntityList{mEntities=" is gone; the entity list class is now com.x.models.text.g0
@@ -133,12 +135,10 @@ internal object LongTweetObjectFingerprint : Fingerprint(
         ),
 )
 
-// 12.46.1: CanonicalPost (com.x.models.u0) itself exposes getText()->String;
-// the old intermediate text-object class (com.twitter.model.core.entity.* with
-// getText()->CharSequence) was removed. Match the getter directly on u0 so
-// TweetEntityPatch can inject its (unobfuscated) name into Tweet.getShortText.
+// 12.48：CanonicalPost 從 u0 搬到 v0（getText 仍在），同步改 definingClass。
+// TweetEntityPatch 注入 getText 的（未混淆）名稱到 Tweet.getShortText。
 internal object GetTextFromTextObjectFingerprint : Fingerprint(
-    definingClass = "Lcom/x/models/u0;",
+    definingClass = "Lcom/x/models/v0;",
     name = "getText",
     returnType = "Ljava/lang/String;",
 )

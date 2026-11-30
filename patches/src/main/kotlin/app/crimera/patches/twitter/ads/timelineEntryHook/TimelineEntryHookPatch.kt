@@ -15,24 +15,30 @@ import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
-// 12.46.1-prod：LoganSquare（com.twitter.model.json.**）已整包移除，timeline 改走
-// Apollo GraphQL。共用解析 choke point 在 com.x.android.main.fragment（被
-// HomeTimeline 等大多數 timeline operation 的 response adapter 共用）：
-//  - ik1.c() 解析單個 timeline entry（entry_id/sort_index/content）→ gk1
-//  - fe1.c() 解析單個 module item（entry_id/item/dispensable/tree_display）→ ee1
-// androguard 實查 classes7.dex：兩者皆 public static、類內唯一。
-// 注意：gk1 的 entryId 在欄位 c（非 a），擴展端 JsonTimelineEntry stub 需同步；
-// ee1 的 entryId 仍在欄位 a，與既有 stub 一致。
+// 2026-12-01（X 12.48.0）：ik1/gk1/fe1/ee1 混淆名全被重用成無關 data class，
+// 真正的 Apollo 解析器搬到 dl1.c(entry→bl1) 與 af1.c(module item→ze1)，
+// 皆 public static、類內唯一 c()。bl1 的 entryId 仍在欄位 c、ze1 在 a，
+// 與既有 stub 一致。注入（return 前 checkEntry）機制不變。
 private object TimelineEntryHookFingerprint : Fingerprint(
-    definingClass = "Lcom/x/android/main/fragment/ik1;",
+    definingClass = "Lcom/x/android/main/fragment/dl1;",
     name = "c",
-    returnType = "Lcom/x/android/main/fragment/gk1;",
+    parameters =
+        listOf(
+            "Lcom/apollographql/apollo/api/json/f;",
+            "Lcom/apollographql/apollo/api/a0;",
+        ),
+    returnType = "Lcom/x/android/main/fragment/bl1;",
 )
 
 private object TimelineModuleItemHookFingerprint : Fingerprint(
-    definingClass = "Lcom/x/android/main/fragment/fe1;",
+    definingClass = "Lcom/x/android/main/fragment/af1;",
     name = "c",
-    returnType = "Lcom/x/android/main/fragment/ee1;",
+    parameters =
+        listOf(
+            "Lcom/apollographql/apollo/api/json/f;",
+            "Lcom/apollographql/apollo/api/a0;",
+        ),
+    returnType = "Lcom/x/android/main/fragment/ze1;",
 )
 
 val timelineEntryHookPatch =

@@ -10,7 +10,7 @@ import app.crimera.patches.twitter.misc.settings.settingsPatch
 import app.crimera.patches.twitter.utils.Constants.COMPATIBILITY_X
 import app.crimera.patches.twitter.utils.Constants.PREF_DESCRIPTOR
 import app.crimera.patches.twitter.utils.enableSettings
-import app.morphe.patcher.InstructionLocation.MatchFirst
+import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.opcode
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -30,11 +30,15 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 private object CustomiseTimelineTabsFingerprint : Fingerprint(
     definingClass = "Lcom/x/home/tabbed/t;",
     name = "<init>",
-    // 用 SGET_OBJECT opcode 當 filter（此 <init> 開頭即 sget o.INSTANCE）；
-    // 真正的 o/n 區分在 execute 的 .first{ contains("Lcom/x/home/o;->INSTANCE") }。
+    // o.INSTANCE 的 sget 在 <init> 後段（t.java:208），不是開頭——
+    // 用 fieldAccess 精確鎖 class/name；MatchFirst 永遠 match 不到。
     filters =
         listOf(
-            opcode(Opcode.SGET_OBJECT, location = MatchFirst()),
+            fieldAccess(
+                definingClass = "Lcom/x/home/o;",
+                name = "INSTANCE",
+                opcode = Opcode.SGET_OBJECT,
+            ),
         ),
 )
 
@@ -48,26 +52,26 @@ val customiseTimelineTabsPatch =
 
         execute {
             CustomiseTimelineTabsFingerprint.method.apply {
-                // 全方法首個 sget-object com/x/home/o.INSTANCE（ForYou 單例，
-                // smali 在 new f1(...) 之前），在其後注入 timelineTab(Object)Object
-                // 做 o↔n 等價互換（舊 m↔l / 17↔34）。
-                val sgetIndex =
-                    instructions
-                        .first {
-                            it.opcode == Opcode.SGET_OBJECT &&
-                                (it as ReferenceInstruction).reference.toString()
-                                    .contains("Lcom/x/home/o;->INSTANCE")
-                        }
-                        .location.index
-                val reg = getInstruction<OneRegisterInstruction>(sgetIndex).registerA
+                // 攔 constructor 內 o(ForYou)/n(Following) 兩個單例的 sget，
+                // 各自送進 timelineTab 做 o↔n 互換（舊 m↔l / 17↔34）。
+                for (singleton in listOf("Lcom/x/home/o;->INSTANCE", "Lcom/x/home/n;->INSTANCE")) {
+                    val sgetIndex =
+                        instructions
+                            .first {
+                                it.opcode == Opcode.SGET_OBJECT &&
+                                    (it as ReferenceInstruction).reference.toString().contains(singleton)
+                            }
+                            .location.index
+                    val reg = getInstruction<OneRegisterInstruction>(sgetIndex).registerA
 
-                addInstructions(
-                    sgetIndex + 1,
-                    """
-                    invoke-static {v$reg}, ${PREF_DESCRIPTOR};->timelineTab(Ljava/lang/Object;)Ljava/lang/Object;
-                    move-result-object v$reg
-                    """.trimIndent(),
-                )
+                    addInstructions(
+                        sgetIndex + 1,
+                        """
+                        invoke-static {v$reg}, ${PREF_DESCRIPTOR};->timelineTab(Ljava/lang/Object;)Ljava/lang/Object;
+                        move-result-object v$reg
+                        """.trimIndent(),
+                    )
+                }
 
                 enableSettings("timelineTabCustomisation")
             }

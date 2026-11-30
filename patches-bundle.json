@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-30T21:40:18",
-  "description": "## [3.12.17](https://github.com/Capricornus007/piko/compare/v3.12.16...v3.12.17) (2026-11-30)\n\n### 🐛 Bug Fixes\n\n* **twitter:** 修 9 個指紋以對齊 X 12.48.0-beta.01 的 R8 重排 ([3141db1](https://github.com/Capricornus007/piko/commit/3141db19d72924b3f2f0a2103e9c02a21e981858))\n* **twitter:** 修 TimelineTabs 指紋與 extension（X 12.48） ([e1328da](https://github.com/Capricornus007/piko/commit/e1328da1fb1aada708b3deea0710f8af769fe772))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.17/patches-3.12.17.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.17/patches-3.12.17.mpp.asc",
-  "version": "3.12.17"
+  "created_at": "2026-11-30T22:47:46",
+  "description": "## [3.12.18](https://github.com/Capricornus007/piko/compare/v3.12.17...v3.12.18) (2026-11-30)\n\n### 🐛 Bug Fixes\n\n* **twitter:** 修 4 個連帶失配指紋（X 12.48 R8 名稱重用） ([c1680aa](https://github.com/Capricornus007/piko/commit/c1680aace534ba7753375e4504e73abb1f4150e0))\n* **twitter:** 修 TimelineHook 與 TimelineTabs（X 12.48 最後 2 個失敗指紋） ([d3fc41e](https://github.com/Capricornus007/piko/commit/d3fc41ee5da85efbe6719def9681f786c55c63c3))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.18/patches-3.12.18.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.18/patches-3.12.18.mpp.asc",
+  "version": "3.12.18"
 }
