@@ -10,14 +10,15 @@ import app.crimera.patches.twitter.utils.Constants.ENTITY_DESCRIPTOR
 import app.morphe.patcher.Fingerprint
 
 private const val ENTITY_CLASS = "${ENTITY_DESCRIPTOR}TwitterUser;"
+// 2026-12-01（X 12.48.0）：toString 欄位改名——fastfollowersCount→canMediaTag、
+// favoritesCount→favouritesCount、articlesCount/lastUpdated 移除。
+// 三個字串必須在同一個 toString 方法內：12.48 的新 TwitterUser.toString
+// （classes5.dex）同時含 favouritesCount / statusesCount；mediaCount 在
+// 另一個 dex 的無關 class，不可用。
 val STRING_LIST =
     listOf(
-        ", fastfollowersCount=",
         ", statusesCount=",
-        ", mediaCount=",
-        ", favoritesCount=",
-        ", articlesCount=",
-        ", lastUpdated=",
+        ", favouritesCount=",
     )
 
 internal object GetStatusCountExtension : Fingerprint(
