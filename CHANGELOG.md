@@ -1,3 +1,9 @@
+## [3.12.22](https://github.com/Capricornus007/piko/compare/v3.12.21...v3.12.22) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **twitter:** share menu hook 在 12.48 安全 no-op（第六輪） ([164de7e](https://github.com/Capricornus007/piko/commit/164de7e602ab1250bfa4dfd9a8b2cf1b15356bd8))
+
 ## [3.12.21](https://github.com/Capricornus007/piko/compare/v3.12.20...v3.12.21) (2026-11-30)
 
 ### 🐛 Bug Fixes
