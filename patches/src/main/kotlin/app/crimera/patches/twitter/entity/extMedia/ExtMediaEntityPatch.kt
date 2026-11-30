@@ -70,12 +70,20 @@ val extMediaEntityPatch =
                 }
             ExtMediaGetImageFingerprint.changeFirstString(imageFieldName)
 // ------------
+            // 2026-12-01（X 12.48.0）：SensitiveMediaCategories / MediaResolutionToString
+            // 兩個 com/twitter/* class 都已物理移除。仿前面兩段的容錯：舊 class 還在
+            // 就照舊抽欄位名；失效時用 12.48 實測欄位 e（v4/s4 的 size 欄位，
+            // com.x.media.layout.u 有 a/b=寬高，見 v4.java:201-203）。
             val mediaResolutionFieldName =
-                ExtMediaGetSensitiveMediaCategoriesFingerprint.classDef.fields
-                    .first {
-                        it.type ==
-                            MediaResolutionToStringFingerprint.classDef.type
-                    }.name
+                try {
+                    ExtMediaGetSensitiveMediaCategoriesFingerprint.classDef.fields
+                        .first {
+                            it.type == MediaResolutionToStringFingerprint.classDef.type
+                        }.name
+                } catch (e: Exception) {
+                    println("ExtMediaEntityPatch: 舊 resolution class 在 12.48 失效，改用已知欄位 e")
+                    "e"
+                }
 
             ExtMediaHighResolutionFingerprint.changeFirstString(mediaResolutionFieldName)
         }
