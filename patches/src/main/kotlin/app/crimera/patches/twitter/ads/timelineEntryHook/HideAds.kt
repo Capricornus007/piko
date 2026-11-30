@@ -22,13 +22,18 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 private object HidePromotedTrendFingerprint : Fingerprint(
-    // 2026-11-26：12.46.1-prod 移除 LoganSquare（com.twitter.model.json.**），
-    // timeline trend 改走 Apollo GraphQL。新錨點 ll1.c() 解析 __typename=="TimelineTrend"，
-    // 欄位含 promoted_metadata/grouped_trends，與舊 JsonTimelineTrend 語意等價
-    // （jadx com/x/android/main/fragment/{lc1,ll1}.java + classes7.dex 反組譯實錘）。
-    definingClass = "Lcom/x/android/main/fragment/ll1;",
+    // 2026-12-01（X 12.48.0）：ll1/hl1 混淆名被重用成無關 class；
+    // trend 解析器搬到 gm1.c(json.f,a0):dm1（gm1.java:11，ed1 派發器的
+    // TimelineTrend 分支唯一呼叫）。欄位仍含 promoted_metadata/grouped_trends，
+    // 注入（hidePromotedTrend）機制不變。
+    definingClass = "Lcom/x/android/main/fragment/gm1;",
     name = "c",
-    returnType = "Lcom/x/android/main/fragment/hl1;",
+    parameters =
+        listOf(
+            "Lcom/apollographql/apollo/api/json/f;",
+            "Lcom/apollographql/apollo/api/a0;",
+        ),
+    returnType = "Lcom/x/android/main/fragment/dm1;",
 )
 
 @Suppress("unused")
