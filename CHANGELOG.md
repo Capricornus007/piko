@@ -1,3 +1,9 @@
+## [3.12.20](https://github.com/Capricornus007/piko/compare/v3.12.19...v3.12.20) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **twitter:** ExtMedia resolution 指紋加容錯 fallback（X 12.48 第四輪） ([6c3bfd0](https://github.com/Capricornus007/piko/commit/6c3bfd094fff69fa0ca5f43b6bf4cf4b4d46a1b2))
+
 ## [3.12.19](https://github.com/Capricornus007/piko/compare/v3.12.18...v3.12.19) (2026-11-30)
 
 ### 🐛 Bug Fixes
