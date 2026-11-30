@@ -91,7 +91,9 @@ val dynamicColorPatch =
             document("res/values-v31/styles.xml").use { document ->
                 val standardStyle = document.createElement("style")
                 standardStyle.setAttribute("name", "PaletteStandard")
-                standardStyle.setAttribute("parent", "@style/HorizonColorPaletteLight")
+                // 12.48.0-beta.01 宿主已移除 HorizonColorPaletteLight，保留 parent
+                // 會讓 morphe 重建 resource table 時找不到 style 而整包失敗。
+                // PaletteStandard 自己帶齊所有 abstractColor* item，不需要 parent。
 
                 mapOf(
                     "abstractColorCellBackground" to "@color/m3_sys_color_dynamic_light_surface",
