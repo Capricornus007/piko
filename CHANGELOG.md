@@ -1,3 +1,10 @@
+## [3.12.19](https://github.com/Capricornus007/piko/compare/v3.12.18...v3.12.19) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **twitter:** HidePromotedTrend 指紋搬到 gm1.c（X 12.48） ([ed9573c](https://github.com/Capricornus007/piko/commit/ed9573cb8494d31a52378e45236a2595861a6b54))
+* **twitter:** 修 ImmersiveBottomSheet 與 ExtMedia（X 12.48 第三輪） ([4cdcbbb](https://github.com/Capricornus007/piko/commit/4cdcbbb1db74f29fec66c2fa847df8139fc74502))
+
 ## [3.12.18](https://github.com/Capricornus007/piko/compare/v3.12.17...v3.12.18) (2026-11-30)
 
 ### 🐛 Bug Fixes
