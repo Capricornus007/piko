@@ -1,3 +1,9 @@
+## [3.12.16](https://github.com/Capricornus007/piko/compare/v3.12.15...v3.12.16) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **twitter:** 移除 12.48 已無引用的 PaletteStandard style 注入 ([be9c60d](https://github.com/Capricornus007/piko/commit/be9c60db788c772aeb33409d9e72fb9e19f80972))
+
 ## [3.12.15](https://github.com/Capricornus007/piko/compare/v3.12.14...v3.12.15) (2026-11-30)
 
 ### 🐛 Bug Fixes
