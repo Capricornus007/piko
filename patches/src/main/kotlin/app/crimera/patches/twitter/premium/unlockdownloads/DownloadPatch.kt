@@ -70,9 +70,9 @@ private object ImmersiveBottomSheetPatchFingerprint : Fingerprint(
         ),
 )
 
-// 2026-11-26：可下載檢查統一走 s3.h()（isDownloadable getter）。實作三個：
-// y4（video，前輪已重定位）、r4/u4（GIF 等其他型別，本輪補齊——前輪只做 y4
-// 導致 GIF 仍鎖）。對每個 h() 的 IGET_BOOLEAN 後補 const true。
+// 2026-12-01（X 12.48.0）：R8 把 serialization 殼與實體類混淆名對調——
+// r4/u4 現在是空 serializer 殼，真正 isDownloadable getter 在 s4(GIF)/v4(圖片)，
+// y4(video) 不變。統一對每個 h() 的 IGET_BOOLEAN 後補 const true。
 private object MediaEntityFingerprint : Fingerprint(
     definingClass = "Lcom/x/models/y4;",
     name = "h",
@@ -80,13 +80,13 @@ private object MediaEntityFingerprint : Fingerprint(
 )
 
 private object GifMediaEntityFingerprint : Fingerprint(
-    definingClass = "Lcom/x/models/r4;",
+    definingClass = "Lcom/x/models/s4;",
     name = "h",
     filters = OpcodesFilter.opcodesToFilters(Opcode.IGET_BOOLEAN),
 )
 
 private object AltMediaEntityFingerprint : Fingerprint(
-    definingClass = "Lcom/x/models/u4;",
+    definingClass = "Lcom/x/models/v4;",
     name = "h",
     filters = OpcodesFilter.opcodesToFilters(Opcode.IGET_BOOLEAN),
 )
