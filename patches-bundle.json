@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-30T23:07:22",
-  "description": "## [3.12.20](https://github.com/Capricornus007/piko/compare/v3.12.19...v3.12.20) (2026-11-30)\n\n### 🐛 Bug Fixes\n\n* **twitter:** ExtMedia resolution 指紋加容錯 fallback（X 12.48 第四輪） ([6c3bfd0](https://github.com/Capricornus007/piko/commit/6c3bfd094fff69fa0ca5f43b6bf4cf4b4d46a1b2))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.20/patches-3.12.20.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.20/patches-3.12.20.mpp.asc",
-  "version": "3.12.20"
+  "created_at": "2026-11-30T23:14:02",
+  "description": "## [3.12.21](https://github.com/Capricornus007/piko/compare/v3.12.20...v3.12.21) (2026-11-30)\n\n### 🐛 Bug Fixes\n\n* **twitter:** TwitterUser toString 指紋更新到 12.48（第五輪） ([90ad67d](https://github.com/Capricornus007/piko/commit/90ad67d95d37a5c019a7036a7d9bc80b963e69af))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.21/patches-3.12.21.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.21/patches-3.12.21.mpp.asc",
+  "version": "3.12.21"
 }
