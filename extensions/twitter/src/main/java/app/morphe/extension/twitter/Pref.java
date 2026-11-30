@@ -283,22 +283,21 @@ public class Pref {
     }
 
     /**
-     * 2026-11-26：12.46.1 的 timeline tab 從 int id（17=ForYou/34=Following）
-     * 改成 sealed class com.x.home.s 單例（m.INSTANCE=ForYou、l.INSTANCE=Following）。
-     * 此處等價重映射：hide_forYou 時把 ForYou 換成 Following 單例（反之亦然），
-     * 與舊 17↔34 語意完全一致（標籤還在、內容互換）。反射失敗安全 no-op。
+     * 2026-12-01（X 12.48.0）：timeline tab 單例從 m/l 重新指派為
+     * o(ForYou)/n(Following)；hide_forYou 時把 ForYou(o) 換成 Following(n)，
+     * 反之亦然。反射失敗安全 no-op。
      */
     public static Object timelineTab(Object tab) {
         if(tab == null) return tab;
         String val = Utils.getStringPref(Settings.CUSTOM_TIMELINE_TABS);
         if(val == null || val.equals("show_both")) return tab;
 
-        String name = tab.toString();  // com.x.home.m/l 的 toString() = "ForYou"/"Following"
+        String name = tab.toString();  // com.x.home.o/n 的 toString() = "ForYou"/"Following"
         if(val.equals("hide_forYou") && "ForYou".equals(name)){
-            return siblingInstance(tab, "com.x.home.l");
+            return siblingInstance(tab, "com.x.home.n");
         }
         if(val.equals("hide_following") && "Following".equals(name)){
-            return siblingInstance(tab, "com.x.home.m");
+            return siblingInstance(tab, "com.x.home.o");
         }
         return tab;
     }

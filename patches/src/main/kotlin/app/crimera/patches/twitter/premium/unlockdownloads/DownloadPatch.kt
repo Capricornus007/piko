@@ -111,6 +111,7 @@ val downloadPatch =
                 check(instructions[gateIndex + 1].opcode == Opcode.MOVE_RESULT) {
                     "DownloadGate: a0.f() 後非 MOVE_RESULT，指令順序已漂移，拒絕注入"
                 }
+                val reg = getInstruction<OneRegisterInstruction>(gateIndex + 1).registerA
                 addInstruction(
                     gateIndex + 2,
                     """
