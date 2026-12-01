@@ -6,21 +6,27 @@
 
 package app.crimera.patches.twitter.misc.shareMenu.hooks
 
-import app.crimera.patches.twitter.entity.decoder.TWEET_ITEM_CLASS_NAME
-import app.crimera.patches.twitter.entity.decoder.decoderEntity
-import app.crimera.patches.twitter.misc.shareMenu.fingerprints.ShareMenuButtonFuncCallFingerprint
 import app.crimera.patches.twitter.utils.Constants.COMPATIBILITY_X
 import app.crimera.patches.twitter.utils.Constants.NATIVE_DESCRIPTOR
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
-import app.morphe.util.indexOfFirstInstruction
-import app.morphe.patcher.util.registersUsed
-import com.android.tools.smali.dexlib2.AccessFlags
-import com.android.tools.smali.dexlib2.Opcode
 
 internal const val EXTENSION_CLASS_NAME = "${NATIVE_DESCRIPTOR}/ButtonPressHandler;->"
+
+internal object ShareMenuGHook : Fingerprint(
+    definingClass = "Lcom/x/urt/items/post/options/z;",
+    name = "g",
+    returnType = "V",
+    parameters =
+        listOf(
+            "Lcom/x/models/y5;",
+            "Lkotlinx/coroutines/i0;",
+        ),
+)
 
 @Suppress("unused")
 val shareMenuButtonOnClickHook =
@@ -28,52 +34,26 @@ val shareMenuButtonOnClickHook =
         description = "Hook required to configure share menu onclick action",
     ) {
         compatibleWith(COMPATIBILITY_X)
-        dependsOn(decoderEntity)
-
         execute {
-            // 2026-12-01（X 12.48.0）：舊 long-press share menu 子系統已由 URT
-            // post options 取代，此 hook 的錨點消失（詳見 FuncCallFingerprint 註解）。
-            // 讓它在 12.48 安全 no-op，避免連帶 externalDownloader / nativeDownloader
-            // 等依赖它的 patch 全數失敗；功能在 12.48 由新版 URT 自帶。
-            try {
-
-                ShareMenuButtonFuncCallFingerprint.apply {
-
-                    val isStaticMethod = AccessFlags.STATIC.isSet(method.accessFlags)
-
-                    method.apply {
-                        var tweetObjectParameter = parameters.indexOfFirst { it.type == TWEET_ITEM_CLASS_NAME }
-                        // If it is not a static function, then we need to increase the parameter count by one.
-                        if (!isStaticMethod) {
-                            tweetObjectParameter += 1
-                        }
-
-                        val contextIfEqzIndex = indexOfFirstInstruction(Opcode.IF_EQZ)
-                        val contextRegister = getInstruction(contextIfEqzIndex).registersUsed[0]
-
-                        val buttonEnumPressCheckIndex = indexOfFirstInstruction(contextIfEqzIndex, Opcode.IF_NE)
-                        val buttonPressedRegister = getInstruction(buttonEnumPressCheckIndex).registersUsed[0]
-
-                        val nextInstructionIndex = contextIfEqzIndex + 1
-                        val nextInstruction = getInstruction(nextInstructionIndex)
-                        val freeRegister = nextInstruction.registersUsed[0]
-
-                        addInstructionsWithLabels(
-                            nextInstructionIndex,
-                            """
-                            invoke-static {v$buttonPressedRegister}, ${EXTENSION_CLASS_NAME}isButtonPressed(Ljava/lang/Object;)Z
-                            move-result v$freeRegister
-                            if-eqz v$freeRegister, :piko
-                            move-object/from16 v$freeRegister, p$tweetObjectParameter
-                            invoke-static {v$contextRegister,v$buttonPressedRegister,v$freeRegister}, ${EXTENSION_CLASS_NAME}buttonPressAction(Landroid/content/Context;Ljava/lang/Object;Ljava/lang/Object;)V
-                            return-void
-                            """.trimIndent(),
-                            ExternalLabel("piko", nextInstruction),
-                        )
-                    }
-                }
-            } catch (e: Exception) {
-                println("ShareMenuButtonOnClickHook: 12.48 URT 架構，舊 share menu hook 略過: ${e.message}")
-            }
+            val method = ShareMenuGHook.method
+            // g(y5, coroutine)：v0=this(z), v1=y5 參數, v2=coroutine。
+            // z.k = Context, z.b = post(l1)。
+            // 在 switch 前攔截 piko 自訂動作（isButtonPressed 已比對所有動作名），
+            // 呼叫 ButtonPressHandler.buttonPressAction 後直接 return。
+            method.addInstructionsWithLabels(
+                0,
+                """
+                invoke-static {v1}, ${EXTENSION_CLASS_NAME}isButtonPressed(Ljava/lang/Object;)Z
+                move-result v35
+                if-eqz v35, :piko_continue
+                iget-object v36, v0, Lcom/x/urt/items/post/options/z;->k:Landroid/content/Context;
+                iget-object v37, v0, Lcom/x/urt/items/post/options/z;->b:Lcom/x/models/timelines/items/l1;
+                invoke-static {v36, v1, v37}, ${EXTENSION_CLASS_NAME}buttonPressAction(Landroid/content/Context;Ljava/lang/Object;Ljava/lang/Object;)V
+                return-void
+                :piko_continue
+                """.trimIndent(),
+                ExternalLabel("piko_continue", method.getInstruction(0)),
+            )
+            println("SHAREMENU INJECT g(): handler inserted, instructions=${method.instructions.size}")
         }
     }
