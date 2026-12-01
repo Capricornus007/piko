@@ -33,6 +33,7 @@ val changelogsPatch =
         description = "Shows changelogs when new a patch is installed.",
     ) {
         compatibleWith(COMPATIBILITY_X)
+        category("Old patches")
         dependsOn(settingsPatch)
 
         execute {
