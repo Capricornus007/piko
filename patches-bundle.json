@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-01T00:44:01",
-  "description": "## [3.12.25](https://github.com/Capricornus007/piko/compare/v3.12.24...v3.12.25) (2026-12-01)\n\n### 🐛 Bug Fixes\n\n* **twitter:** 移除 item_row/search_item_row 的 AppCompat style 引用 ([23eaa1d](https://github.com/Capricornus007/piko/commit/23eaa1dd1738be9868b8f89de90b6d7d47f48265))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.25/patches-3.12.25.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.25/patches-3.12.25.mpp.asc",
-  "version": "3.12.25"
+  "created_at": "2026-12-01T00:50:27",
+  "description": "## [3.12.26](https://github.com/Capricornus007/piko/compare/v3.12.25...v3.12.26) (2026-12-01)\n\n### 🐛 Bug Fixes\n\n* **twitter:** 移除 item_row/search_item_row 的 ?attr/coreColorPrimaryText ([f080d48](https://github.com/Capricornus007/piko/commit/f080d48b1055edb26632953df5839a141f52aad6))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.26/patches-3.12.26.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.26/patches-3.12.26.mpp.asc",
+  "version": "3.12.26"
 }
