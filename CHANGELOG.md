@@ -1,3 +1,9 @@
+## [3.12.27](https://github.com/Capricornus007/piko/compare/v3.12.26...v3.12.27) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **twitter:** search_dialog 的 @string/search_menu_title 改字面值 ([6791cf5](https://github.com/Capricornus007/piko/commit/6791cf57ce3063c0d5d085ace88a11da0694aa53))
+
 ## [3.12.26](https://github.com/Capricornus007/piko/compare/v3.12.25...v3.12.26) (2026-12-01)
 
 ### 🐛 Bug Fixes

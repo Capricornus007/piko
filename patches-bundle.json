@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-01T00:50:27",
-  "description": "## [3.12.26](https://github.com/Capricornus007/piko/compare/v3.12.25...v3.12.26) (2026-12-01)\n\n### 🐛 Bug Fixes\n\n* **twitter:** 移除 item_row/search_item_row 的 ?attr/coreColorPrimaryText ([f080d48](https://github.com/Capricornus007/piko/commit/f080d48b1055edb26632953df5839a141f52aad6))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.26/patches-3.12.26.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.26/patches-3.12.26.mpp.asc",
-  "version": "3.12.26"
+  "created_at": "2026-12-01T01:00:28",
+  "description": "## [3.12.27](https://github.com/Capricornus007/piko/compare/v3.12.26...v3.12.27) (2026-12-01)\n\n### 🐛 Bug Fixes\n\n* **twitter:** search_dialog 的 @string/search_menu_title 改字面值 ([6791cf5](https://github.com/Capricornus007/piko/commit/6791cf57ce3063c0d5d085ace88a11da0694aa53))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.27/patches-3.12.27.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.12.27/patches-3.12.27.mpp.asc",
+  "version": "3.12.27"
 }
