@@ -37,6 +37,7 @@ val customiseExploreTabsPatch =
         name = "Customize explore tabs",
     ) {
         compatibleWith(COMPATIBILITY_X)
+        category("Old patches")
         dependsOn(settingsPatch)
 
         execute {
