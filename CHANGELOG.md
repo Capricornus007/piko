@@ -1,3 +1,9 @@
+## [3.12.25](https://github.com/Capricornus007/piko/compare/v3.12.24...v3.12.25) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **twitter:** 移除 item_row/search_item_row 的 AppCompat style 引用 ([23eaa1d](https://github.com/Capricornus007/piko/commit/23eaa1dd1738be9868b8f89de90b6d7d47f48265))
+
 ## [3.12.24](https://github.com/Capricornus007/piko/compare/v3.12.23...v3.12.24) (2026-12-01)
 
 ### 🐛 Bug Fixes
