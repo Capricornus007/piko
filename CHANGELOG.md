@@ -1,3 +1,9 @@
+## [3.12.28](https://github.com/Capricornus007/piko/compare/v3.12.27...v3.12.28) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **twitter:** shareMenu 真修 — 改注入新版 URT post options ([02ad2b9](https://github.com/Capricornus007/piko/commit/02ad2b9419fd558904ca1181763bcecd6dc7b23d))
+
 ## [3.12.27](https://github.com/Capricornus007/piko/compare/v3.12.26...v3.12.27) (2026-12-01)
 
 ### 🐛 Bug Fixes
