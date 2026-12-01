@@ -1,3 +1,9 @@
+## [3.12.26](https://github.com/Capricornus007/piko/compare/v3.12.25...v3.12.26) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **twitter:** 移除 item_row/search_item_row 的 ?attr/coreColorPrimaryText ([f080d48](https://github.com/Capricornus007/piko/commit/f080d48b1055edb26632953df5839a141f52aad6))
+
 ## [3.12.25](https://github.com/Capricornus007/piko/compare/v3.12.24...v3.12.25) (2026-12-01)
 
 ### 🐛 Bug Fixes
