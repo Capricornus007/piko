@@ -1,3 +1,9 @@
+## [3.12.24](https://github.com/Capricornus007/piko/compare/v3.12.23...v3.12.24) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **twitter:** 移除 feature_flags_view.xml 不存在的 @style/FabStyle ([cf23b9f](https://github.com/Capricornus007/piko/commit/cf23b9f2be0c7dafc2083507c72814dffa9bffed))
+
 ## [3.12.23](https://github.com/Capricornus007/piko/compare/v3.12.22...v3.12.23) (2026-11-30)
 
 ### 🐛 Bug Fixes
