@@ -3,6 +3,7 @@
     <string name="piko_newx_settings_title">Piko 設定</string>
     <string name="piko_newx_settings_ok">確定</string>
     <string name="piko_newx_settings_cancel">取消</string>
+    <string name="piko_newx_patch_version" translatable="false">Piko %s</string>
     <string name="piko_newx_settings_open_failed">無法開啟 Piko X 設定</string>
     <string name="piko_newx_category_timeline_title">時間軸</string>
     <string name="piko_newx_category_timeline_summary">管理時間軸的行為與外觀</string>

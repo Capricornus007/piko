@@ -27,6 +27,7 @@
     <!-- Ghost Section -->
     <string name="piko_category_ghost">幽靈選項</string>
     <string name="piko_view_stories_anonymously">匿名觀看限時動態</string>
+    <string name="piko_pause_reels_watch_history">暫停 Reels 觀看紀錄</string>
     <string name="piko_view_live_anonymously">匿名觀看直播</string>
     <string name="piko_disable_typing_status">隱藏「正在輸入…」狀態</string>
     <string name="piko_disable_screenshot_detection">停用截圖偵測</string>
@@ -124,6 +125,8 @@
     <string name="piko_follow_list_non_follower_badge_desc">增加一個標籤顯示你正在追蹤的帳號是否追蹤你</string>
     <string name="piko_resume_reels_after_scrolling">記住 Reels 的播放進度</string>
     <string name="piko_resume_reels_after_scrolling_desc">當您滑動至其他 Reels 時，自動記住目前的播放進度</string>
+    <string name="piko_hide_reels_comment_bar">隱藏 Reels 留言列</string>
+    <string name="piko_hide_reels_comment_bar_desc">隱藏 Reels 底部的留言列</string>
     <string name="piko_improve_image_viewing">提高相片畫質</string>
     <string name="piko_improve_image_viewing_desc">從伺服器抓取最高解析度圖片。可能會降低效能、增加應用程式資料大小，或導致應用程式切換至舊版版面配置</string>
     <string name="piko_copy_comment">複製留言</string>
@@ -153,6 +156,8 @@
     <string name="piko_hidden_chats_desc">在對話長按功能表中新增隱藏選項，將對話移至各帳號獨立的私密收件匣。</string>
     <string name="piko_hidden_chats_hidden">已隱藏訊息</string>
     <string name="piko_hidden_chats_unhidden">已取消隱藏訊息</string>
+    <string name="piko_hidden_chats_unavailable">無法開啟隱藏的訊息</string>
+    <string name="piko_view_hidden_chats">檢視隱藏的訊息</string>
     <string name="piko_hidden_chats_opened">隱藏訊息</string>
     <string name="piko_hidden_chats_closed">移至收件匣</string>
     <string name="piko_hidden_chats_mute">靜音隱藏的訊息</string>
@@ -191,6 +196,7 @@
     <string name="piko_customise_story_ring_size_desc">按百分比調整限時動態外圈大小</string>
     <string name="piko_disable_story_flipping">停用自動切換限時動態</string>
     <string name="piko_disable_story_flipping_desc">停用自動切換/移動至下一個限時動態</string>
+    <string name="piko_disable_story_swipe_up_reply">停用向上滑動快速回應</string>
     <string name="piko_loop_story">循環播放限時動態</string>
     <string name="piko_loop_story_desc">目前限時動態播放結束後自動重播</string>
     <string name="piko_hide_story_follow_button">隱藏限時動態中的追蹤按鈕</string>
@@ -509,6 +515,7 @@
     <string name="piko_rec_flag_85030_name" formatted="false">"限時動態的新字型與動畫"</string>
     <string name="piko_rec_flag_125004_name" formatted="false">"限時動態的 Instagram Plus 新字型"</string>
     <string name="piko_rec_flag_125004_desc" formatted="false">"請確認已啟用 Instagram Plus 功能的選項。"</string>
+    <string name="piko_rec_flag_117613_0_name" formatted="false">"更多選單使用線條樣式圖示"</string>
     <string name="piko_rec_flag_group_98ff88f597bb114beb0a03ab4b62049d_name" formatted="false">"顯示 Instagram Plus 升級提示"</string>
     <string name="piko_rec_flag_group_98ff88f597bb114beb0a03ab4b62049d_desc" formatted="false">"停用後會隱藏 Instagram Plus 升級提示和入門提示"</string>
     <string name="piko_rec_flag_group_65cac12ba706136a11ae80962a10fc13_name" formatted="false">"部分 Instagram Plus 功能和入口"</string>
@@ -530,6 +537,8 @@
     <string name="piko_rec_flag_82799_16_desc" formatted="false">"停用此選項，並將「顯示進度列所需的 Reels 最短長度」設為 1，即可在所有 Reels 中顯示進度列"</string>
     <string name="piko_rec_flag_82799_41_name" formatted="false">"顯示進度列所需的 Reels 最短長度"</string>
     <string name="piko_rec_flag_82799_41_desc" formatted="false">"設為 1 並停用「隱藏短 Reels 的播放進度列」，即可在所有 Reels 中顯示進度列"</string>
+    <string name="piko_rec_flag_102504_0_name" formatted="false">"隱藏 Reels 留言中的表情符號列"</string>
+    <string name="piko_rec_flag_102504_0_desc" formatted="false">"於 Reels 保持在留言上方時適用"</string>
     <string name="piko_rec_flag_98405_name" formatted="false">"在私訊中預覽閱後即焚的相片或影片"</string>
     <string name="piko_rec_flag_46551_name" formatted="false">"允許放大大頭貼照"</string>
     <string name="piko_rec_flag_46551_desc" formatted="false">"在「帳號隱私設定」中顯示新按鈕，讓使用者選擇是否允許放大自己的大頭貼照。"</string>
@@ -540,6 +549,8 @@
     <string name="piko_rec_flag_77064_desc" formatted="false">"適用於通知和私訊"</string>
     <string name="piko_rec_flag_91066_name" formatted="false">"重新設計通知設定"</string>
     <string name="piko_rec_flag_127260_name" formatted="false">"長按限時動態的按讚按鈕即可快速傳送表情符號回應"</string>
+    <string name="piko_rec_flag_107892_3_name" formatted="false">"在限時動態選單中顯示音訊卡片"</string>
+    <string name="piko_rec_flag_107892_3_desc" formatted="false">"停用以隱藏限時動態選單中的歌曲名稱、演出者和封面圖片"</string>
     <string name="piko_rec_flag_group_aa5ee1635c3d9669b9fc4b82e2cf511b_name" formatted="false">"顯示 Meta AI 入口和提示"</string>
     <string name="piko_rec_flag_group_aa5ee1635c3d9669b9fc4b82e2cf511b_desc" formatted="false">"停用後會隱藏 Meta AI 入口和提示"</string>
     <string name="piko_rec_flag_group_07c8e3234c2abbfa9b05d389252b1e48_name" formatted="false">"隱藏更多 Meta AI 提示和入口"</string>
@@ -548,12 +559,14 @@
     <string name="piko_rec_flag_136724_7_desc" formatted="false">"若已安裝支援的 Muse 應用程式版本，仍會顯示此捷徑"</string>
     <string name="piko_rec_flag_66222_6_name" formatted="false">"隱藏 Reels 下方的興趣按鈕"</string>
     <string name="piko_rec_flag_66222_6_desc" formatted="false">"適用於非廣告 Reels 下方的「感興趣」和「不感興趣」按鈕，不影響更多選單"</string>
+    <string name="piko_rec_flag_101583_3_name" formatted="false">"在 Reels 中於用戶名稱上方顯示商品搜尋建議"</string>
     <string name="piko_rec_flag_55922_2_name" formatted="false">"Reels 選單中的「感興趣」選項"</string>
     <string name="piko_rec_flag_55922_2_desc" formatted="false">"停用此選項，並將「Reels 興趣選項版面配置」設為 1，即可在新版更多選單中隱藏「感興趣」和「不感興趣」"</string>
     <string name="piko_rec_flag_84236_0_name" formatted="false">"Reels 興趣選項版面配置"</string>
     <string name="piko_rec_flag_84236_0_desc" formatted="false">"設為 1 並停用「Reels 選單中的『感興趣』選項」，即可在新版更多選單中隱藏這兩個意見回饋選項"</string>
     <string name="piko_rec_flag_45023_0_name" formatted="false">"使用 QR 碼分享"</string>
     <string name="piko_rec_flag_45023_0_desc" formatted="false">"也控制貼文選單中的 QR 碼選項"</string>
+    <string name="piko_rec_flag_97046_0_name" formatted="false">"隱藏 Reels 選單中的「Remix」和「Sequence」"</string>
     <string name="piko_rec_flag_97046_1_name" formatted="false">"隱藏「查看所有混搭影片」選項"</string>
     <string name="piko_rec_flag_97046_1_desc" formatted="false">"也可能隱藏符合條件的原始貼文中集中顯示的混搭選項"</string>
     <string name="piko_rec_flag_31983_10_name" formatted="false">"隱藏貼文選單中的「取消追蹤」選項"</string>
@@ -563,6 +576,8 @@
     <string name="piko_rec_flag_83371_0_desc" formatted="false">"停用後也會隱藏選單選項，除非已將 ig_android_long_press 中的 clips_tab 設為 auto_scroll"</string>
     <string name="piko_rec_flag_94528_0_name" formatted="false">"簡化私訊收件匣導覽"</string>
     <string name="piko_rec_flag_94528_0_desc" formatted="false">"以頂端的搜尋圖示取代搜尋列"</string>
+    <string name="piko_rec_flag_79665_16_name" formatted="false">"可滑動切換的分頁版面"</string>
+    <string name="piko_rec_flag_79665_16_desc" formatted="false">"選擇「啟用」即可左右滑動切換主要分頁；選擇「停用」則使用經典版面，訊息按鈕位於主畫面動態的右上角"</string>
     <string name="piko_rec_flag_75196_8_name" formatted="false">"私訊收件匣建議"</string>
     <string name="piko_rec_flag_75196_8_desc" formatted="false">"設為 9000000000 即可隱藏私訊收件匣中的建議"</string>
     <string name="piko_rec_flag_126024_12_name" formatted="false">"浮動分頁列"</string>
