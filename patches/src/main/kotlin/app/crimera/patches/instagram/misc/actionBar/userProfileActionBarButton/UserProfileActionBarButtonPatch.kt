@@ -15,7 +15,7 @@ import app.crimera.patches.instagram.utils.Constants.USER_SESSION_CLASS
 import app.crimera.patches.instagram.utils.addFlags
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
@@ -25,12 +25,9 @@ import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
-import app.morphe.patcher.util.getFreeRegisterProvider
-import app.morphe.patcher.util.p0Register
+import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
 private const val ACTIVITY_CLASS = "Landroid/app/Activity;"
 private const val IG_LINEAR_LAYOUT_CLASS = "Lcom/instagram/common/ui/base/IgLinearLayout;"
@@ -39,6 +36,7 @@ private const val IG_LINEAR_LAYOUT_CLASS = "Lcom/instagram/common/ui/base/IgLine
  * Builds the profile action bar buttons, after removing the previous ones from both layouts.
  */
 internal object ProfileActionBarBuilderFingerprint : Fingerprint(
+    isStatic = true,
     returnType = "V",
     parameters = listOf(
         ACTIVITY_CLASS,
@@ -72,10 +70,6 @@ internal object ProfileActionIconFactoryFingerprint : Fingerprint(
     ),
 )
 
-// Static profile action bar builder parameters.
-private const val BUILDER_ACTIVITY_PARAMETER = 0
-private const val BUILDER_USER_SESSION_PARAMETER = 2
-private const val BUILDER_LAYOUT_PARAMETER = 4
 private const val BUILDER_ACTION_BAR_RELATED_PARAMETER = 5
 
 val userProfileActionBarButtonPatch =
@@ -98,63 +92,38 @@ val userProfileActionBarButtonPatch =
             val getProfileUser = GetProfileUserExtensionFingerprint.originalMethod
 
             ProfileActionIconFactoryFingerprint.let {
-                val drawableRead = it.instructionMatches.first().getInstruction<TwoRegisterInstruction>()
-                val modelRegister = drawableRead.registerB
-                val drawableField = it.instructionMatches.first().fieldReference
-                val returnIndex = it.instructionMatches.last().index
-                val viewRegister = it.instructionMatches.last().getInstruction<OneRegisterInstruction>().registerA
-                val registers = it.method.getFreeRegisterProvider(returnIndex, 2, modelRegister, viewRegister)
-                val viewCopy = registers.getFreeRegister()
-                val drawableCopy = registers.getFreeRegister()
+                val drawableRead = it.instructionMatches.first()
+                val modelRegister = drawableRead.instruction.registersUsed[1]
+                val result = it.instructionMatches.last()
+                val viewRegister = result.instruction.registersUsed.single()
                 it.method.addInstructionsAtControlFlowLabel(
-                    returnIndex,
+                    result.index,
                     """
-                    move-object/from16 v$viewCopy, v$modelRegister
-                    iget v$drawableCopy, v$viewCopy, $drawableField
-                    move-object/from16 v$viewCopy, v$viewRegister
-                    invoke-static {v$viewCopy, v$drawableCopy}, $ACTIONBAR_DESCRIPTOR->hideProfileCreateButton(Landroid/view/View;I)V
+                    iget t0, v$modelRegister, ${drawableRead.fieldReference}
+                    invoke-static {v$viewRegister, t0}, $ACTIONBAR_DESCRIPTOR->hideProfileCreateButton(Landroid/view/View;I)V
                     """.trimIndent(),
                 )
             }
 
             ProfileActionBarBuilderFingerprint.method.apply {
-                val activityRegister = p0Register + BUILDER_ACTIVITY_PARAMETER
-                val userSessionRegister = p0Register + BUILDER_USER_SESSION_PARAMETER
-                val layoutRegister = p0Register + BUILDER_LAYOUT_PARAMETER
-                val actionBarRelatedRegister = p0Register + BUILDER_ACTION_BAR_RELATED_PARAMETER
                 val injectionIndex = ProfileActionBarBuilderFingerprint.instructionMatches.last().index
                 val resumeInstruction = getInstruction(injectionIndex)
-                val freeRegisterProvider =
-                    getFreeRegisterProvider(
-                        index = injectionIndex,
-                        numberOfFreeRegistersNeeded = 4,
-                        activityRegister,
-                        layoutRegister,
-                        userSessionRegister,
-                        actionBarRelatedRegister,
-                    )
-                val userObjectRegister = freeRegisterProvider.getFreeRegister()
-                val userSessionCopyRegister = freeRegisterProvider.getFreeRegister()
-                val layoutCopyRegister = freeRegisterProvider.getFreeRegister()
-                val activityCopyRegister = freeRegisterProvider.getFreeRegister()
+                // The second layout (p4) hosts profile actions. Both layouts were cleared before this call.
                 val code =
                     """
-                    move-object/from16 v$userObjectRegister, v$actionBarRelatedRegister
-                    if-eqz v$userObjectRegister, :piko
-                    iget-object v$userObjectRegister, v$userObjectRegister, $profileHeaderFieldInActionBarRelatedClass
+                    move-object t0, p$BUILDER_ACTION_BAR_RELATED_PARAMETER
+                    if-eqz t0, :piko
+                    iget-object t0, t0, $profileHeaderFieldInActionBarRelatedClass
 
-                    if-eqz v$userObjectRegister, :piko
-                    iget-object v$userObjectRegister, v$userObjectRegister, $userDetailViewModelFieldInProfileHeaderRelatedClass
-                    invoke-static {v$userObjectRegister}, $getProfileUser
-                    move-result-object v$userObjectRegister
-                    if-eqz v$userObjectRegister, :piko
-                    move-object/from16 v$userSessionCopyRegister, v$userSessionRegister
-                    move-object/from16 v$layoutCopyRegister, v$layoutRegister
-                    move-object/from16 v$activityCopyRegister, v$activityRegister
-                    invoke-static {v$activityCopyRegister, v$layoutCopyRegister, v$userSessionCopyRegister, v$userObjectRegister}, $ACTIONBAR_DESCRIPTOR->userProfileActionBarButton(${ACTIVITY_CLASS}Landroid/view/ViewGroup;${USER_SESSION_CLASS}Ljava/lang/Object;)V
+                    if-eqz t0, :piko
+                    iget-object t0, t0, $userDetailViewModelFieldInProfileHeaderRelatedClass
+                    invoke-static {t0}, $getProfileUser
+                    move-result-object t0
+                    if-eqz t0, :piko
+                    invoke-static {p0, p4, p2, t0}, $ACTIONBAR_DESCRIPTOR->userProfileActionBarButton(${ACTIVITY_CLASS}Landroid/view/ViewGroup;${USER_SESSION_CLASS}Ljava/lang/Object;)V
                     """.trimIndent()
 
-                addInstructionsWithLabels(
+                addInstructions(
                     injectionIndex,
                     code,
                     ExternalLabel("piko", resumeInstruction),

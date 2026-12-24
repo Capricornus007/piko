@@ -11,40 +11,98 @@ import app.crimera.patches.twitter.utils.Constants.COMPATIBILITY_X
 import app.crimera.patches.twitter.utils.Constants.CUSTOMISE_DESCRIPTOR
 import app.crimera.patches.twitter.utils.enableSettings
 import app.crimera.patches.twitter.utils.flagSettings
+import app.crimera.patches.twitter.utils.is_11_88_or_greater
+import app.crimera.patches.twitter.utils.versionCheckPatch
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.InstructionLocation.MatchAfterWithin
+import app.morphe.patcher.checkCast
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.instructions
-import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.fieldAccess
+import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.util.getFreeRegisterProvider
+import app.morphe.patcher.string
 import app.morphe.patcher.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
-import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 
-// 2026-11-26：12.46.1-prod 整個移除了 Blue 的 tab customization 功能——
-// "tabCustomizationPreferences"、"subscriptions_feature_1008" 與類別前綴
-// Lcom/twitter/subscriptions/tabcustomization/model/ 已全部從 dex 消失
-// （grep -al 於所有 base/*.dex 二進制確認零命中），舊的四組 fingerprint 無目標可尋。
-//
-// 新架構：底部導覽列項目由 Lcom/x/main/landing/t0;-><init>（classes7.dex）組態——
-// 列舉 com.x.navigation.vd（HOME/EXPLORE/GROK/NOTIFICATIONS/DM/COMMUNITIES/SPACES）
-// 過濾（去除 COMMUNITIES/SPACES，GROK 依 android_webview_grok_tab_enabled）後
-// 建成 LinkedHashMap<vd, m1>（tabData），作為第 4 個參數傳入
-// LandingBadgesState（Lcom/x/main/api/landing/w0;）建構子。
-// 手機與大螢幕導覽列皆消費 w0.d（com/x/main/k0.java:192 entrySet 迭代、:723 keySet）。
-//
-// 注入：於 w0.<init> 呼叫前以 navBar(Map) 依使用者偏好過濾鍵（vd 列舉名稱），
-// 再把結果複製回 LinkedHashMap——因 w0 建構子的第 4 參數宣告為 LinkedHashMap，
-// 直接傳入 navBar 回傳的 Map 型別會過不了 dex 驗證。
-//
-// 注意：piko_array_navbar_val 的舊鍵名 GUIDE/DMS 已對應不到新列舉 EXPLORE/DM
-// （arrays.xml 不在本次修改範圍），需更新資源後該兩項才可被隱藏。
-private object CustomiseNavBarFingerprint : Fingerprint(
+private const val TAB_CUSTOMIZATION_CLASS_PREFIX = "Lcom/twitter/subscriptions/tabcustomization/model/"
+
+private object CustomiseNavBarParentFingerprint : Fingerprint(
+    returnType = "V",
     strings =
         listOf(
-            "android_webview_grok_tab_enabled",
+            "tabCustomizationPreferences",
+        ),
+)
+
+private object CustomiseNavBarFingerprint : Fingerprint(
+    classFingerprint = CustomiseNavBarParentFingerprint,
+    returnType = "Ljava/util/List;",
+    filters =
+        listOf(
+            string("subscriptions_feature_1008"),
+            opcode(
+                opcode = Opcode.MOVE_RESULT,
+                location = MatchAfterWithin(5),
+            ),
+            checkCast("Ljava/lang/Iterable;"),
+            opcode(Opcode.RETURN_OBJECT),
+        ),
+)
+
+private object CustomiseNavBarSecondaryFingerprint : Fingerprint(
+    returnType = "Ljava/util/List;",
+    filters =
+        listOf(
+            string("subscriptions_feature_1008"),
+            opcode(
+                opcode = Opcode.MOVE_RESULT,
+                location = MatchAfterWithin(5),
+            ),
+            string(","),
+            opcode(Opcode.RETURN_OBJECT),
+        ),
+)
+
+private object CustomiseNavBarSecondaryInitFingerprint : Fingerprint(
+    classFingerprint = CustomiseNavBarSecondaryFingerprint,
+    name = "<init>",
+    filters =
+        listOf(
+            fieldAccess(
+                opcode = Opcode.IPUT_OBJECT,
+                definingClass = "this",
+                type = "Ljava/util/ArrayList;",
+            ),
+            fieldAccess(
+                opcode = Opcode.IPUT_OBJECT,
+                definingClass = "this",
+                type = "Ljava/util/Map;",
+            ),
+        ),
+)
+
+private object CustomiseNavBarSecondaryMapFingerprint : Fingerprint(
+    classFingerprint = CustomiseNavBarSecondaryFingerprint,
+    parameters = listOf(TAB_CUSTOMIZATION_CLASS_PREFIX),
+    returnType = "V",
+    filters =
+        listOf(
+            fieldAccess(
+                opcode = Opcode.IGET_OBJECT,
+                definingClass = TAB_CUSTOMIZATION_CLASS_PREFIX,
+                type = TAB_CUSTOMIZATION_CLASS_PREFIX,
+            ),
+            fieldAccess(
+                opcode = Opcode.IGET_OBJECT,
+                definingClass = TAB_CUSTOMIZATION_CLASS_PREFIX,
+                type = TAB_CUSTOMIZATION_CLASS_PREFIX,
+                location = MatchAfterWithin(3),
+            ),
+            opcode(Opcode.THROW),
         ),
 )
 
@@ -58,39 +116,84 @@ val customiseNavBarPatch =
 
         dependsOn(
             settingsPatch,
+            versionCheckPatch,
         )
 
         execute {
 
-            val method = CustomiseNavBarFingerprint.method
-            val instructions = method.instructions.toList()
+            CustomiseNavBarFingerprint.let {
+                it.method.apply {
+                    val listIndex = it.instructionMatches.last().index
+                    val listRegister =
+                        getInstruction<OneRegisterInstruction>(listIndex).registerA
 
-            // 定位 LandingBadgesState(w0) 建構呼叫（方法內唯一），第 4 個參數即 tabData
-            val w0InitIndex =
-                instructions.indexOfFirst {
-                    it.opcode == Opcode.INVOKE_DIRECT &&
-                        it.getReference<MethodReference>()?.let { r ->
-                            r.definingClass == "Lcom/x/main/api/landing/w0;" && r.name == "<init>"
-                        } == true
+                    addInstructions(
+                        listIndex,
+                        """
+                            invoke-static { v$listRegister }, $CUSTOMISE_DESCRIPTOR;->navBar(Ljava/util/List;)Ljava/util/List;
+                            move-result-object v$listRegister
+                        """,
+                    )
+
+                    val booleanIndex = it.instructionMatches[1].index
+                    val booleanRegister =
+                        getInstruction<OneRegisterInstruction>(booleanIndex).registerA
+
+                    addInstruction(
+                        booleanIndex + 1,
+                        "const/4 v$booleanRegister, 0x1",
+                    )
                 }
+            }
 
-            // w0.<init>(Map, I, Z, LinkedHashMap) 共 5 個引數（含 receiver），
-            // 第 5 個引數（registerG）即 tabData LinkedHashMap
-            if (w0InitIndex < 0) throw PatchException("navbar: w0 <init> 未找到")
-            val mapRegister =
-                method.getInstruction<Instruction35c>(w0InitIndex).registerG
-            val freeRegister =
-                method.getFreeRegisterProvider(w0InitIndex, 1, listOf(mapRegister)).getFreeRegister()
+            if (is_11_88_or_greater) {
+                val (listField, mapField) =
+                    with(CustomiseNavBarSecondaryInitFingerprint.instructionMatches) {
+                        Pair(
+                            first().instruction.getReference<FieldReference>()!!,
+                            last().instruction.getReference<FieldReference>()!!,
+                        )
+                    }
 
-            method.addInstructions(
-                w0InitIndex,
-                """
-                    invoke-static {v$mapRegister}, $CUSTOMISE_DESCRIPTOR;->navBar(Ljava/util/Map;)Ljava/util/Map;
-                    move-result-object v$freeRegister
-                    new-instance v$mapRegister, Ljava/util/LinkedHashMap;
-                    invoke-direct {v$mapRegister, v$freeRegister}, Ljava/util/LinkedHashMap;-><init>(Ljava/util/Map;)V
-                """,
-            )
+                val (navBarFieldName1, navBarFieldName2) =
+                    with(CustomiseNavBarSecondaryMapFingerprint.instructionMatches) {
+                        Pair(
+                            first().instruction.getReference<FieldReference>()!!.name,
+                            this[1].instruction.getReference<FieldReference>()!!.name,
+                        )
+                    }
+
+                CustomiseNavBarSecondaryFingerprint.let {
+                    it.method.apply {
+                        val listIndex = it.instructionMatches.last().index
+                        val listRegister = getInstruction<OneRegisterInstruction>(listIndex).registerA
+
+                        addInstructions(
+                            listIndex,
+                            """
+                                const-string t1, "$navBarFieldName1"
+                                const-string t2, "$navBarFieldName2"
+                                invoke-static { v$listRegister, t1, t2 }, $CUSTOMISE_DESCRIPTOR;->navBar(Ljava/util/ArrayList;Ljava/lang/String;Ljava/lang/String;)Ljava/util/ArrayList;
+                                move-result-object v$listRegister
+                                iput-object v$listRegister, p0, $listField
+                                iget-object t0, p0, $mapField
+                                invoke-static { t0 }, $CUSTOMISE_DESCRIPTOR;->navBar(Ljava/util/Map;)Ljava/util/Map;
+                                move-result-object t0
+                                iput-object t0, p0, $mapField                                
+                            """,
+                        )
+
+                        val booleanIndex = it.instructionMatches[1].index
+                        val booleanRegister =
+                            getInstruction<OneRegisterInstruction>(booleanIndex).registerA
+
+                        addInstruction(
+                            booleanIndex + 1,
+                            "const/4 v$booleanRegister, 0x1",
+                        )
+                    }
+                }
+            }
 
             enableSettings("navBarCustomisation")
             flagSettings("navbarFix")

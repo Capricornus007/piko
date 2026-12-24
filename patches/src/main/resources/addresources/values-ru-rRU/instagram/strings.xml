@@ -125,9 +125,6 @@
     <string name="piko_download_file_name_token_username">Имя пользователя</string>
     <string name="piko_download_file_name_token_media_id">ID медиафайла</string>
     <string name="piko_download_file_name_token_shortcode">Короткий код (Shortcode)</string>
-    <string name="piko_download_file_name_token_upload_date">Дата</string>
-    <string name="piko_download_file_name_token_upload_time">Время</string>
-    <string name="piko_download_file_name_token_type">Тип</string>
     <string name="piko_download_file_name_token_carousel_index">Карусель</string>
     <string name="piko_download_file_name_token_variant_suffix">Вариант</string>
     <string name="piko_download_current_media">Скачать текущее медиа</string>
@@ -157,8 +154,6 @@
     <string name="piko_copy_post_description">Скопировать описание публикации</string>
     <string name="piko_copy_post_owner_username">Скопировать имя пользователя автора публикации</string>
     <string name="piko_copy_post_owner_fullname">Скопировать полное имя автора публикации</string>
-    <string name="piko_enable_more_options_on_post">Включить дополнительные действия над публикацией</string>
-    <string name="piko_enable_more_options_on_post_desc">Добавляет параметр «Дополнительные действия» в меню публикации и Reels с функциями копирования описания, имени пользователя и др</string>
     <string name="piko_more_options">Дополнительные параметры</string>
     <!-- Navigation Section -->
     <string name="piko_category_hide_navigation_buttons">Скрыть кнопки навигации</string>

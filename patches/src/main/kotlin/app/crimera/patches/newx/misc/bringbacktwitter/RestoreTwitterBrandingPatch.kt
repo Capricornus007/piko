@@ -11,7 +11,9 @@ import app.crimera.patches.newx.utils.Constants.COMPATIBILITY_NEW_X
 import app.crimera.bytecode.insertHook
 import app.crimera.patches.common.requireExactlyOne
 import app.crimera.patches.common.scopedMatchAllOrNull
-import app.morphe.patcher.patch.classDefByOrNull
+import app.crimera.patches.newx.misc.inlineactions.destinationRegisterOrNull
+import app.crimera.patches.newx.models.resolveCurrentMethod
+import app.crimera.patches.newx.models.toSmaliDescriptor
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.string
 import app.morphe.patcher.Fingerprint
@@ -23,7 +25,6 @@ import app.morphe.patcher.patch.resourceXmlOrNull
 import app.morphe.patcher.xml.ResourceXml
 import app.morphe.patcher.xml.XmlElement
 import app.morphe.patcher.util.getReference
-import app.morphe.patcher.util.p0Register
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patches.all.misc.resources.addAppResources
 import app.morphe.patches.all.misc.resources.addResourcesPatch
@@ -33,21 +34,17 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.Method
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
-import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
-private const val SDK_INT_FIELD = "Landroid/os/Build\$VERSION;->SDK_INT:I"
 private const val SPLASH_BACKGROUND = "@color/twitter_splash_background"
 
 private const val SURFACE_CONTROL_BUILDER_DESCRIPTOR = "Landroid/view/SurfaceControl\$Builder;"
 private const val ATTACHED_SURFACE_CONTROL_DESCRIPTOR = "Landroid/view/AttachedSurfaceControl;"
 
-internal fun resolveLaunchRevealRenderer(
+private fun resolveLaunchRevealRenderer(
     markerMethods: Collection<Method>,
     rendererCandidates: Collection<Method>,
 ): Method? {
@@ -57,6 +54,38 @@ internal fun resolveLaunchRevealRenderer(
         candidates = rendererCandidates,
     )
 }
+
+private fun Method.hasBuildReparentCall(): Boolean =
+    invokeReferences().any { (_, reference) ->
+        reference.definingClass == ATTACHED_SURFACE_CONTROL_DESCRIPTOR &&
+            reference.name == "buildReparentTransaction" &&
+            reference.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/SurfaceControl;") &&
+            reference.returnType == "Landroid/view/SurfaceControl\$Transaction;"
+    }
+
+private fun Method.isRendererCalling(surfaceDescriptor: String): Boolean =
+    returnType == "V" &&
+        isLaunchRevealRenderer(this) &&
+        staticInvokeReferences().any { (_, reference) ->
+            reference.toSmaliDescriptor() == surfaceDescriptor
+        }
+
+private fun resolveLaunchRevealRendererCandidates(
+    surfaceMethods: Collection<Method>,
+    reparentMethods: Collection<Method>,
+): List<Method> =
+    surfaceMethods.flatMap { surfaceMethod ->
+        if (surfaceMethod.returnType == "V" && isLaunchRevealRenderer(surfaceMethod)) {
+            if (surfaceMethod.hasBuildReparentCall()) listOf(surfaceMethod) else emptyList()
+        } else {
+            val surfaceDescriptor = surfaceMethod.toSmaliDescriptor()
+            // R8 may outline and repackage SurfaceControl$Builder.build() into an unrelated
+            // class while keeping buildReparentTransaction in the static reveal renderer.
+            reparentMethods.filter { candidate ->
+                candidate.isRendererCalling(surfaceDescriptor)
+            }
+        }
+    }.distinctBy { it.toSmaliDescriptor() }
 
 private fun Method.codeInstructions() = implementation?.instructions?.toList().orEmpty()
 
@@ -90,15 +119,15 @@ private fun Method.staticInvokeReferences(): List<Pair<Int, MethodReference>> =
 
 private val STATIC_INVOKE_OPCODES = setOf(Opcode.INVOKE_STATIC, Opcode.INVOKE_STATIC_RANGE)
 
-internal fun hasObjectAndIntParameterShape(
+private fun hasObjectAndIntParameterShape(
     parameterTypes: List<CharSequence>,
     objectType: String? = null,
 ): Boolean {
     val descriptors = parameterTypes.map(CharSequence::toString)
-    // One Int, the callback object, and any auxiliary object parameters (12.41 appended a
-    // completion lambda); auxiliary primitives are not part of the contract.
+    // At least one Int, the callback object, and any auxiliary object parameters (12.41 appended
+    // a completion lambda; 12.48 alpha passes two style/color Ints); auxiliary types fail closed.
     return descriptors.size >= 2 &&
-        descriptors.count { it == "I" } == 1 &&
+        descriptors.count { it == "I" } >= 1 &&
         descriptors.all { it == "I" || it.startsWith("L") } &&
         if (objectType == null) {
             descriptors.any { it.startsWith("L") }
@@ -108,26 +137,31 @@ internal fun hasObjectAndIntParameterShape(
 }
 
 /** The normal-dismiss fallback: the callback object plus auxiliary objects, no Int. */
-internal fun isLaunchRevealFallbackShape(parameterTypes: List<CharSequence>, callbackType: String): Boolean {
+private fun isLaunchRevealFallbackShape(parameterTypes: List<CharSequence>, callbackType: String): Boolean {
     val descriptors = parameterTypes.map(CharSequence::toString)
     return descriptors.firstOrNull() == callbackType &&
         descriptors.none { it == "I" } &&
         descriptors.all { it.startsWith("L") }
 }
 
-internal fun isLaunchRevealRenderer(method: Method): Boolean =
+private fun isLaunchRevealRenderer(method: Method): Boolean =
     AccessFlags.STATIC.isSet(method.accessFlags) &&
         hasObjectAndIntParameterShape(method.parameterTypes)
 
-private object TwitterLaunchRevealRendererFingerprint : Fingerprint(
-    returnType = "V",
+private object TwitterLaunchRevealSurfaceFingerprint : Fingerprint(
     filters = listOf(
+        string("LaunchReveal"),
         methodCall(
             definingClass = SURFACE_CONTROL_BUILDER_DESCRIPTOR,
             name = "build",
             parameters = emptyList(),
             returnType = "Landroid/view/SurfaceControl;",
         ),
+    ),
+)
+
+private object TwitterLaunchRevealReparentFingerprint : Fingerprint(
+    filters = listOf(
         methodCall(
             definingClass = ATTACHED_SURFACE_CONTROL_DESCRIPTOR,
             name = "buildReparentTransaction",
@@ -135,7 +169,6 @@ private object TwitterLaunchRevealRendererFingerprint : Fingerprint(
             returnType = "Landroid/view/SurfaceControl\$Transaction;",
         ),
     ),
-    custom = { method, _ -> isLaunchRevealRenderer(method) },
 )
 
 private object TwitterLaunchRevealMarkerFingerprint : Fingerprint(
@@ -176,17 +209,6 @@ private fun isLaunchRevealCallback(method: Method): Boolean {
     return true
 }
 
-private object TwitterLaunchRevealCallbackFingerprint : Fingerprint(
-    returnType = "V",
-    custom = { method, _ -> isLaunchRevealCallback(method) },
-)
-
-private fun MethodReference.descriptor(): String =
-    "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
-
-private fun Method.descriptor(): String =
-    "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
-
 private fun isNormalSplashDismiss(method: Method): Boolean {
     val references = method.invokeReferences().map { it.second }
     return references.any {
@@ -198,26 +220,6 @@ private fun isNormalSplashDismiss(method: Method): Boolean {
         references.any { it.definingClass == "Landroid/view/ViewPropertyAnimator;" && it.name == "withEndAction" }
 }
 
-private fun validateNormalSplashDismiss(reference: MethodReference) {
-    val owner =
-        classDefByOrNull(reference.definingClass)
-            ?: throw PatchException("NewX splash dismiss owner was not found: ${reference.definingClass}")
-    val method =
-        requireExactlyOne(
-            label = "NewX normal splash dismiss method",
-            candidates = owner.methods.filter { candidate ->
-                candidate.name == reference.name &&
-                    candidate.parameterTypes.map(CharSequence::toString) ==
-                        reference.parameterTypes.map(CharSequence::toString) &&
-                    candidate.returnType == reference.returnType
-            },
-            describe = { it.toString() },
-        )
-    if (!isNormalSplashDismiss(method)) {
-        throw PatchException("NewX splash fallback no longer performs the normal dismiss animation: $method")
-    }
-}
-
 private val restoreTwitterLaunchRevealPatch =
     patch {
         unsupportedOnMount(default = false)
@@ -226,19 +228,32 @@ private val restoreTwitterLaunchRevealPatch =
 
         execute {
             val markerMethods = TwitterLaunchRevealMarkerFingerprint.scopedMatchAllOrNull().orEmpty()
-            val rendererMatches = TwitterLaunchRevealRendererFingerprint.scopedMatchAllOrNull().orEmpty()
+            val surfaceMatches = TwitterLaunchRevealSurfaceFingerprint.scopedMatchAllOrNull().orEmpty()
+            val reparentMatches = TwitterLaunchRevealReparentFingerprint.scopedMatchAllOrNull().orEmpty()
+            val resolvedRendererCandidates =
+                resolveLaunchRevealRendererCandidates(
+                    surfaceMethods = surfaceMatches.map { it.originalMethod },
+                    reparentMethods = reparentMatches.map { it.originalMethod },
+                )
             val renderer =
                 resolveLaunchRevealRenderer(
                     markerMethods.map { it.originalMethod },
-                    rendererMatches.map { it.originalMethod },
+                    resolvedRendererCandidates,
                 ) ?: return@execute
-            val rendererDescriptor = renderer.descriptor()
 
             val callbacks =
-                TwitterLaunchRevealCallbackFingerprint.scopedMatchAllOrNull().orEmpty().filter { match ->
-                    match.method.invokeReferences().any { (_, reference) ->
-                        reference.descriptor() == rendererDescriptor
-                    }
+                Fingerprint(
+                    returnType = "V",
+                    filters = listOf(
+                        methodCall(
+                            definingClass = renderer.definingClass,
+                            name = renderer.name,
+                            parameters = renderer.parameterTypes.map(CharSequence::toString),
+                            returnType = renderer.returnType,
+                        ),
+                    ),
+                ).scopedMatchAllOrNull().orEmpty().filter { match ->
+                    isLaunchRevealCallback(match.originalMethod)
                 }
             val callback =
                 requireExactlyOne(
@@ -263,25 +278,27 @@ private val restoreTwitterLaunchRevealPatch =
                 requireExactlyOne(
                     label = "NewX normal splash dismiss call in ${callback.originalMethod}",
                     candidates = fallbackCalls,
-                    describe = { "instruction ${it.first}: ${it.second.descriptor()}" },
+                    describe = { "instruction ${it.first}: ${it.second.toSmaliDescriptor()}" },
                 )
-            validateNormalSplashDismiss(fallbackCall.second)
+            val dismissMethod = fallbackCall.second.resolveCurrentMethod("NewX normal splash dismiss method")
+            if (!isNormalSplashDismiss(dismissMethod)) {
+                throw PatchException(
+                    "NewX splash fallback no longer performs the normal dismiss animation: $dismissMethod",
+                )
+            }
 
-            // The app already routes to the normal dismiss when the reveal is unavailable (API < 33,
-            // reduced motion, animations off). Force that arm by zeroing the SDK value at its gate
+            // Force the normal-dismiss arm by zeroing the boolean availability flag at its gate
             // instead of re-creating the fallback's arguments, which gain lambdas across releases.
             val instructions = callbackMethod.instructions.toList()
-            val sdkGates =
+            val booleanGates =
                 instructions.mapIndexedNotNull { index, instruction ->
-                    if (instruction.opcode != Opcode.SGET) return@mapIndexedNotNull null
-                    if (instruction.getReference<FieldReference>()?.toString() != SDK_INT_FIELD) {
-                        return@mapIndexedNotNull null
-                    }
-                    val sdkRegister = (instruction as OneRegisterInstruction).registerA
+                    if (instruction.opcode != Opcode.IGET_BOOLEAN) return@mapIndexedNotNull null
+                    val gateRegister = (instruction as TwoRegisterInstruction).registerA
                     val gate =
-                        (index + 1 until minOf(index + 6, instructions.size)).firstOrNull { candidate ->
+                        (index + 1 until minOf(index + 4, instructions.size)).firstOrNull { candidate ->
                             val next = instructions[candidate]
-                            next.opcode == Opcode.IF_LT && (next as TwoRegisterInstruction).registerA == sdkRegister
+                            next.opcode == Opcode.IF_EQZ &&
+                                (next as OneRegisterInstruction).registerA == gateRegister
                         } ?: return@mapIndexedNotNull null
                     val branch = instructions[gate] as? BuilderOffsetInstruction ?: return@mapIndexedNotNull null
                     val target = branch.target.location.index
@@ -294,58 +311,20 @@ private val restoreTwitterLaunchRevealPatch =
                     val written = mutableSetOf<Int>()
                     for (cursor in target until fallbackIndex) {
                         val arm = instructions[cursor]
-                        val destination = if (arm.opcode.setsRegister()) (arm as? OneRegisterInstruction)?.registerA
-                            ?: (arm as? TwoRegisterInstruction)?.registerA
-                            ?: (arm as? ThreeRegisterInstruction)?.registerA else null
+                        val destination = arm.destinationRegisterOrNull()
                         val reads = arm.registersUsed.filter { it != destination || arm.opcode in INVOKE_OPCODES }
-                        if (sdkRegister in reads && sdkRegister !in written) return@mapIndexedNotNull null
+                        if (gateRegister in reads && gateRegister !in written) return@mapIndexedNotNull null
                         if (destination != null) written += destination
                     }
-                    if (sdkRegister in instructions[fallbackIndex].registersUsed && sdkRegister !in written) {
+                    if (gateRegister in instructions[fallbackIndex].registersUsed && gateRegister !in written) {
                         return@mapIndexedNotNull null
                     }
-                    gate to sdkRegister
-                }
-            val booleanGates =
-                if (sdkGates.isNotEmpty()) {
-                    emptyList()
-                } else {
-                    instructions.mapIndexedNotNull { index, instruction ->
-                        if (instruction.opcode != Opcode.IGET_BOOLEAN) return@mapIndexedNotNull null
-                        val gateRegister = (instruction as TwoRegisterInstruction).registerA
-                        val gate =
-                            (index + 1 until minOf(index + 4, instructions.size)).firstOrNull { candidate ->
-                                val next = instructions[candidate]
-                                next.opcode == Opcode.IF_EQZ &&
-                                    (next as OneRegisterInstruction).registerA == gateRegister
-                            } ?: return@mapIndexedNotNull null
-                        val branch = instructions[gate] as? BuilderOffsetInstruction ?: return@mapIndexedNotNull null
-                        val target = branch.target.location.index
-                        val fallbackIndex =
-                            (target until instructions.size).firstOrNull { candidate ->
-                                instructions[candidate].getReference<MethodReference>()?.toString() ==
-                                    fallbackCall.second.toString()
-                            } ?: return@mapIndexedNotNull null
-                        val written = mutableSetOf<Int>()
-                        for (cursor in target until fallbackIndex) {
-                            val arm = instructions[cursor]
-                            val destination = if (arm.opcode.setsRegister()) (arm as? OneRegisterInstruction)?.registerA
-                                ?: (arm as? TwoRegisterInstruction)?.registerA
-                                ?: (arm as? ThreeRegisterInstruction)?.registerA else null
-                            val reads = arm.registersUsed.filter { it != destination || arm.opcode in INVOKE_OPCODES }
-                            if (gateRegister in reads && gateRegister !in written) return@mapIndexedNotNull null
-                            if (destination != null) written += destination
-                        }
-                        if (gateRegister in instructions[fallbackIndex].registersUsed && gateRegister !in written) {
-                            return@mapIndexedNotNull null
-                        }
-                        gate to gateRegister
-                    }
+                    gate to gateRegister
                 }
             val (gateIndex, gateRegister) =
                 requireExactlyOne(
                     label = "NewX launch reveal gate in ${callback.originalMethod}",
-                    candidates = sdkGates.ifEmpty { booleanGates },
+                    candidates = booleanGates,
                     describe = { "gate at ${it.first} on v${it.second}" },
                 )
 
@@ -372,7 +351,10 @@ val bringBackTwitterPatch =
         execute {
             val hasPullToRefreshLogo = resourceFile("res/raw/x_refresh_logo.json").exists()
             addAppResources("twitter-bring-back")
-            ensureNightSplashBackground()
+            ensureBrandingColors(
+                "res/values-night/colors.xml",
+                listOf("twitter_splash_background" to "#000000"),
+            )
             
             resourceXml("AndroidManifest.xml").use { manifest ->
                 manifest.elements("application").first().setAttribute("android:label", "Twitter")
@@ -457,7 +439,13 @@ val bringBackTwitterPatch =
             // AddResourcesPatch only overrides bring-back colors that already exist in the target
             // app, so define them here for versions that renamed or dropped them. Otherwise the
             // references below would dangle and the resource table would fail to encode.
-            ensureDefaultBrandingColors()
+            ensureBrandingColors(
+                "res/values/colors.xml",
+                listOf(
+                    "twitter_blue" to "#1d9bf0",
+                    "twitter_splash_background" to "@color/twitter_blue",
+                ),
+            )
             resourceXml("res/values/colors.xml").use { colors ->
                 colors.resourceOrNull("ic_launcher_background")?.text = "@color/twitter_blue"
             }
@@ -529,37 +517,18 @@ private fun XmlElement.styleItem(name: String): XmlElement? =
 private fun valuesXml(path: String): ResourceXml =
     resourceXmlOrNull(path) ?: resourceXml(path, copy = false)
 
-private fun ensureDefaultBrandingColors() {
-    valuesXml("res/values/colors.xml").use { colors ->
-        for ((name, value) in listOf(
-            "twitter_blue" to "#1d9bf0",
-            "twitter_splash_background" to "@color/twitter_blue",
-        )) {
+private fun ensureBrandingColors(path: String, entries: List<Pair<String, String>>) {
+    valuesXml(path).use { colors ->
+        for ((name, value) in entries) {
             val existing = colors.resourceOrNull(name)
             if (existing != null) {
                 existing.text = value
-                continue
+            } else {
+                colors.root.appendChild("color") {
+                    setAttribute("name", name)
+                    text = value
+                }
             }
-
-            colors.root.appendChild("color") {
-                setAttribute("name", name)
-                text = value
-            }
-        }
-    }
-}
-
-private fun ensureNightSplashBackground() {
-    valuesXml("res/values-night/colors.xml").use { colors ->
-        val existing = colors.resourceOrNull("twitter_splash_background")
-        if (existing != null) {
-            existing.text = "#000000"
-            return@use
-        }
-
-        colors.root.appendChild("color") {
-            setAttribute("name", "twitter_splash_background")
-            text = "#000000"
         }
     }
 }

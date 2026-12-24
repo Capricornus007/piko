@@ -23,14 +23,14 @@ import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.string
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.p0Register
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val ERROR_PACKAGE = "Lcom/x/repositories/errors/"
 private const val OBJECT_DESCRIPTOR = "Ljava/lang/Object;"
 private const val POST_FAILURE_FIELD_NAME = "POST_FAILURE"
-private const val LIST_DESCRIPTOR = "Ljava/util/List;"
-private const val INTEGER_DESCRIPTOR = "Ljava/lang/Integer;"
 private const val STRING_DESCRIPTOR = "Ljava/lang/String;"
 private const val THROWABLE_DESCRIPTOR = "Ljava/lang/Throwable;"
 private const val SERVER_ERROR_HANDLER_DESCRIPTOR =
@@ -56,19 +56,16 @@ private const val EXCEPTION_DESCRIPTOR = "Ljava/lang/Exception;"
 
 private data class ServerErrorConstructor(
     val className: String,
-    val parameterTypes: List<String>,
     val marker: String,
 )
 
 private val SERVER_ERROR_CONSTRUCTORS = listOf(
     ServerErrorConstructor(
         className = "XErrors",
-        parameterTypes = listOf(LIST_DESCRIPTOR, STRING_DESCRIPTOR),
         marker = "XErrors(errors=",
     ),
     ServerErrorConstructor(
         className = "HttpException",
-        parameterTypes = listOf("I", INTEGER_DESCRIPTOR, STRING_DESCRIPTOR, STRING_DESCRIPTOR),
         marker = "HttpException(code=",
     ),
 )
@@ -90,13 +87,13 @@ val newXServerLoggingPatch =
                 group(Groups.DEBUG_TOOLS) {
                     toggle(
                         id = "newx.advanced.debug_tools.server_logging",
-                        strings = settingStrings("piko_newx_server_logging"),
+                        strings = settingStrings("piko_newx_server_logging_title", summary = "piko_newx_server_logging_summary"),
                         order = 150,
                         defaultValue = true,
                     )
                     action(
                         id = "newx.advanced.debug_tools.save_server_logs",
-                        strings = settingStrings("piko_newx_save_server_logs"),
+                        strings = settingStrings("piko_newx_save_server_logs_title", summary = "piko_newx_save_server_logs_summary"),
                         order = 200,
                         handlerClassDescriptor = SERVER_ERROR_HANDLER_DESCRIPTOR,
                     )
@@ -120,29 +117,33 @@ private fun patchServerErrorConstructors() {
             )
         }
 
-        val constructors = errorClass.methods.filter { method ->
-            method.name == "<init>" &&
-                method.parameterTypes.map { type -> type.toString() } == target.parameterTypes
-        }
-        if (constructors.size != 1) {
-            throw PatchException(
-                "Expected one NewX ${target.className} constructor, found " +
-                    "${constructors.size}: ${constructors.joinToString()}",
+        val constructor =
+            requireExactlyOne(
+                label = "NewX ${target.className} primary constructor",
+                candidates =
+                    errorClass.methods.filter { method ->
+                        method.name == "<init>" &&
+                            !AccessFlags.SYNTHETIC.isSet(method.accessFlags) &&
+                            method.implementation?.instructions?.none { instruction ->
+                                instruction.opcode in setOf(Opcode.INVOKE_DIRECT, Opcode.INVOKE_DIRECT_RANGE) &&
+                                    instruction.getReference<MethodReference>()?.let { ref ->
+                                        ref.definingClass == classDescriptor && ref.name == "<init>"
+                                    } == true
+                            } == true
+                    },
             )
-        }
 
-        val toStringMethods = errorClass.methods.filter { method ->
-            method.name == "toString" &&
-                method.parameterTypes.isEmpty() &&
-                method.returnType == STRING_DESCRIPTOR
-        }
-        if (toStringMethods.size != 1) {
-            throw PatchException(
-                "Expected one NewX ${target.className} toString method, found " +
-                    "${toStringMethods.size}: ${toStringMethods.joinToString()}",
+        val toStringMethod =
+            requireExactlyOne(
+                label = "NewX ${target.className} toString method",
+                candidates =
+                    errorClass.methods.filter { method ->
+                        method.name == "toString" &&
+                            method.parameterTypes.isEmpty() &&
+                            method.returnType == STRING_DESCRIPTOR
+                    },
             )
-        }
-        val toStringImplementation = toStringMethods.single().implementation
+        val toStringImplementation = toStringMethod.implementation
             ?: throw PatchException("NewX ${target.className} toString has no implementation")
         val markerFound = toStringImplementation.instructions.any { instruction ->
             instruction.opcode == Opcode.CONST_STRING &&
@@ -154,22 +155,18 @@ private fun patchServerErrorConstructors() {
             )
         }
 
-        val constructor = constructors.single()
         val implementation = constructor.implementation
             ?: throw PatchException("NewX ${target.className} constructor has no implementation")
-        val returnIndices = implementation.instructions.mapIndexedNotNull { index, instruction ->
-            index.takeIf { instruction.opcode == Opcode.RETURN_VOID }
-        }
-        if (returnIndices.size != 1) {
-            throw PatchException(
-                "Expected one return in NewX ${target.className} constructor, found " +
-                    "${returnIndices.size}",
-            )
-        }
+        val returnIndex = requireExactlyOne(
+            "return in NewX ${target.className} constructor",
+            implementation.instructions.mapIndexedNotNull { index, instruction ->
+                index.takeIf { instruction.opcode == Opcode.RETURN_VOID }
+            },
+        )
 
         // `p0` is the receiver; `insertHook` emits `invoke-static/range` itself when the
         // receiver does not fit the four-bit operand of `invoke-static`.
-        constructor.insertHook(returnIndices.single(), relocateBranchTargets = false) {
+        constructor.insertHook(returnIndex, relocateBranchTargets = false) {
             invokeStatic(
                 methodReference("$LOGGER_DESCRIPTOR->captureServerError($THROWABLE_DESCRIPTOR)V"),
                 constructor.p0Register,

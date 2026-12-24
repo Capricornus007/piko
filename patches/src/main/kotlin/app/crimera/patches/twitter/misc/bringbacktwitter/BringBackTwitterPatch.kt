@@ -101,19 +101,14 @@ val bringBackTwitterPatch =
 
             // region Bring back twitter blue
             val twitterBlueColor = "@color/twitter_blue"
-            // 2026-11-26：這兩個舊 layout 已從 12.46.1-prod 移除（#58 實錘
-            // ocf_twitter_logo.xml FileNotFoundException）；tint 注入是錦上添花，
-            // 資源不存在就跳過，不能拖累整個 Bring back twitter patch 及其依賴。
-            // document() 拋裸 FileNotFoundException，catch Throwable 兜住所有包裝變體。
-            for (_legacyLayout in listOf("res/layout/ocf_twitter_logo.xml", "res/layout/channels_toolbar_main.xml")) {
-                try {
-                    document(_legacyLayout).use {
-                        val imageView = it.getElementsByTagName("ImageView").item(0) as Element
-                        imageView.setAttribute("app:tint", twitterBlueColor)
-                    }
-                } catch (t: Throwable) {
-                    println("Bring back twitter: $_legacyLayout tint 注入跳過：${t::class.simpleName}: ${t.message}")
-                }
+            document("res/layout/ocf_twitter_logo.xml").use {
+                val imageView = it.getElementsByTagName("ImageView").item(0) as Element
+                imageView.setAttribute("app:tint", twitterBlueColor)
+            }
+
+            document("res/layout/channels_toolbar_main.xml").use {
+                val imageView = it.getElementsByTagName("ImageView").item(0) as Element
+                imageView.setAttribute("app:tint", twitterBlueColor)
             }
 
             document("res/values/colors.xml").use {
@@ -126,15 +121,11 @@ val bringBackTwitterPatch =
             }
 
             // Splashscreen to blue
-            // 12.46.1：舊的 Theme.LaunchScreen 已被移除，Manifest 的 MainActivity
-            // 現在用 @style/Theme.X.SplashScreen（jadx res/values/styles.xml:5201 實錘，
-            // 其 <item name="windowSplashScreenBackground">@color/appBackground</item>
-            // 在 5205）；改寫該 style 才能把啟動畫面背景換成 twitter blue。
             document("res/values/styles.xml").use { document ->
                 val styleElement =
                     document.childNodes.findElementByAttributeValueOrThrow(
                         "name",
-                        "Theme.X.SplashScreen",
+                        "Theme.LaunchScreen",
                     )
 
                 val itemElement =

@@ -7,6 +7,7 @@
 package app.crimera.patches.twitter.misc.dynamiccolor
 
 import app.crimera.patches.twitter.utils.Constants.COMPATIBILITY_X
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceFile
@@ -56,10 +57,10 @@ val dynamicColorPatch =
                     "ps__twitter_blue" to "@color/twitter_blue",
                     "twitter_blue" to "@color/m3_sys_color_dynamic_light_primary",
                     "twitter_blue_fill_pressed" to "@color/m3_sys_color_dynamic_light_primary_container",
-                    "twitter_blue_opacity_30" to "@color/m3_sys_color_dynamic_light_primary_container",
-                    "twitter_blue_opacity_50" to "@color/m3_sys_color_dynamic_light_primary_container",
-                    "twitter_blue_opacity_58" to "@color/m3_sys_color_dynamic_light_primary",
-                    "deep_transparent_twitter_blue" to "@color/m3_sys_color_dynamic_light_primary_container",
+                    "twitter_blue_opacity_30" to "@color/material_dynamic_primary95",
+                    "twitter_blue_opacity_50" to "@color/material_dynamic_primary90",
+                    "twitter_blue_opacity_58" to "@color/material_dynamic_primary80",
+                    "deep_transparent_twitter_blue" to "@color/material_dynamic_primary90",
                 ).forEach { (name, value) ->
                     val colorElement = document.createElement("color")
                     colorElement.setAttribute("name", name)
@@ -73,13 +74,9 @@ val dynamicColorPatch =
                 mapOf(
                     "twitter_blue" to "@color/m3_sys_color_dynamic_dark_primary",
                     "twitter_blue_fill_pressed" to "@color/m3_sys_color_dynamic_dark_primary_container",
-                    // 2026-11-29: Android 37 framework 無 material_dynamic_primary*，
-                    // reandroid 重建 resource table 時會 "Resource not found" 整包失敗。
-                    // 改用 X 自身已存在的 m3_sys_color_dynamic_dark_primary/primary_container
-                    // （同系列其他地方也在用，100% 可解析）。
-                    "twitter_blue_opacity_30" to "@color/m3_sys_color_dynamic_dark_primary",
-                    "twitter_blue_opacity_50" to "@color/m3_sys_color_dynamic_dark_primary",
-                    "twitter_blue_opacity_58" to "@color/m3_sys_color_dynamic_dark_primary_container",
+                    "twitter_blue_opacity_30" to "@color/material_dynamic_primary30",
+                    "twitter_blue_opacity_50" to "@color/material_dynamic_primary40",
+                    "twitter_blue_opacity_58" to "@color/material_dynamic_primary50",
                     "deep_transparent_twitter_blue" to "@color/m3_sys_color_dynamic_dark_primary_container",
                 ).forEach { (name, value) ->
                     val colorElement = document.createElement("color")
@@ -89,8 +86,35 @@ val dynamicColorPatch =
                 }
             }
 
-            // 12.48.0-beta.01 宿主已移除 HorizonColorPaletteLight / PaletteStandard；
-            // 兩者皆無任何引用，注入只會讓 morphe 重建 resource table 時失敗，故移除。
+            document("res/values-v31/styles.xml").use { document ->
+                val standardStyle = document.createElement("style")
+                standardStyle.setAttribute("name", "PaletteStandard")
+                standardStyle.setAttribute("parent", "@style/HorizonColorPaletteLight")
+
+                mapOf(
+                    "abstractColorCellBackground" to "@color/m3_sys_color_dynamic_light_surface",
+                    "abstractColorCellBackgroundTranslucent" to "@color/m3_sys_color_dynamic_light_surface_container_low",
+                    "abstractColorDeepGray" to "@color/m3_sys_color_dynamic_light_on_surface_variant",
+                    "abstractColorDivider" to "@color/m3_sys_color_dynamic_light_outline_variant",
+                    "abstractColorFadedGray" to "@color/m3_sys_color_dynamic_light_surface_container",
+                    "abstractColorFaintGray" to "@color/m3_sys_color_dynamic_light_surface_container_low",
+                    "abstractColorHighlightBackground" to "@color/m3_sys_color_dynamic_light_surface_container_high",
+                    "abstractColorLightGray" to "@color/m3_sys_color_dynamic_light_outline_variant",
+                    "abstractColorLink" to "@color/twitter_blue",
+                    "abstractColorMediumGray" to "@color/m3_sys_color_dynamic_light_outline",
+                    "abstractColorText" to "@color/m3_sys_color_dynamic_light_on_surface",
+                    "abstractColorUnread" to "@color/m3_sys_color_dynamic_light_primary_container",
+                    "abstractElevatedBackground" to "@color/m3_sys_color_dynamic_light_surface_container_low",
+                    "abstractElevatedBackgroundShadow" to "@color/black_opacity_10",
+                ).forEach { (name, value) ->
+                    val styleElement = document.createElement("item")
+                    styleElement.setAttribute("name", name)
+                    styleElement.textContent = value
+                    standardStyle.appendChild(styleElement)
+                }
+
+                document.documentElement.appendChild(standardStyle)
+            }
 
             // Dim and Lights out: without these overrides they keep their hard-coded navy
             // (#15202B) and gray backgrounds, so only the accent follows the palette.
@@ -207,14 +231,7 @@ private fun Document.overrideStyle(
             .asSequence()
             .map { it as Element }
             .firstOrNull { it.getAttribute("name") == name }
-            // 2026-11-26：12.46.1-prod 重構掉 PaletteDim/PaletteLightsOut 等舊 style
-            // （#58 實錘 "Style PaletteDim not found"）。這些是可選外觀微調，
-            // 不存在就跳過，其餘仍存在的 style 照樣覆蓋，不讓整個 Dynamic color
-            // patch 判紅連坐其他補丁。保留的 style 功能零降級。
-            ?: run {
-                println("Dynamic color: style $name 不存在於 12.46.1，跳過覆蓋")
-                return
-            }
+            ?: throw PatchException("Style $name not found")
 
     getElementsByTagName("style")
         .asSequence()

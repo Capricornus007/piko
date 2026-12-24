@@ -15,7 +15,8 @@
             android:visibility="gone"/>
 
     <TextView
-            android:textSize="16sp"
+            style="@style/TextAppearance.AppCompat.Medium"
+            android:textColor="?attr/coreColorPrimaryText"
             android:id="@+id/textView"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

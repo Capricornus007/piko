@@ -3,9 +3,10 @@ package app.crimera.patches.newx.misc.navbar
 import app.crimera.patches.newx.utils.unsupportedOnMount
 import app.crimera.patches.newx.misc.drawer.DrawerItemModel
 import app.crimera.patches.newx.misc.drawer.mutableMethod
-import app.crimera.patches.newx.misc.drawer.requireDrawerItemModel
+import app.crimera.patches.newx.misc.drawer.resolvedDrawerItemModel
 import app.crimera.patches.newx.misc.drawer.toJavaClassName
 import app.crimera.patches.newx.misc.extension.newXExtensionPatch
+import app.crimera.patches.newx.misc.inlineactions.parameterRegister
 import app.crimera.patches.newx.settings.Categories
 import app.crimera.patches.settings.SettingsRegistrationState
 import app.crimera.patches.settings.choice
@@ -23,7 +24,7 @@ import app.crimera.patches.common.resolveIntegerLiteralOnCurrentPath
 import app.crimera.patches.common.scopedMatchAll
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.resource.ResourceType
@@ -77,7 +78,11 @@ private data class NavBarDestinationSpec(
 
 private val NAV_BAR_DESTINATIONS =
     listOf(
-        NavBarDestinationSpec("BOOKMARKS", "bookmarks_title"),
+        NavBarDestinationSpec(
+            "BOOKMARKS",
+            "bookmarks_title",
+            alternateTitleResourceName = "drawer_history_title",
+        ),
         NavBarDestinationSpec("PROFILE", "drawer_profile_title"),
         NavBarDestinationSpec("LISTS", "drawer_lists"),
         NavBarDestinationSpec(
@@ -118,7 +123,7 @@ val customizeNewXNavBarPatch =
         newXCustomScreen(
             id = "newx.navigation.editor",
             category = Categories.NAVIGATION,
-            strings = settingStrings("piko_newx_nav_editor"),
+            strings = settingStrings("piko_newx_nav_editor_title", summary = "piko_newx_nav_editor_summary"),
             order = 100,
             fragmentClassDescriptor = NAV_BAR_EDITOR_DESCRIPTOR,
             iconResourceName = "ic_vector_bulleted_list",
@@ -127,7 +132,7 @@ val customizeNewXNavBarPatch =
         newXMultiChoice(
             id = "newx.content.hidden_navbar_badges",
             category = Categories.NAVIGATION,
-            strings = settingStrings("piko_newx_nav_badges"),
+            strings = settingStrings("piko_newx_nav_badges_title", summary = "piko_newx_nav_badges_summary"),
             order = 110,
             defaultValue = emptySet(),
             visible = false,
@@ -142,16 +147,9 @@ val customizeNewXNavBarPatch =
             injectNavBarFilter(resolveNewXNavBarFilterTarget(tabDataMatch))
 
             // Destinations are drawer item classes mapped from DrawerItemModel.
-            val itemModel = requireDrawerItemModel()
+            val itemModel = resolvedDrawerItemModel()
             val destinations =
                 NAV_BAR_DESTINATIONS.mapNotNull { spec ->
-                    if (!hasResourceId(ResourceType.STRING, spec.titleResourceName)) {
-                        if (spec.optional) return@mapNotNull null
-                        throw PatchException(
-                            "NewX required navigation destination title resource is missing: " +
-                                spec.titleResourceName,
-                        )
-                    }
                     resolveItemNavBarDestination(spec, itemModel)
                 }
             val contentTarget = resolveNavBarItemContent(tabData)
@@ -172,7 +170,7 @@ val customizeNewXNavBarPatch =
  * Filters and reorders the tab map before the landing component consumes it. The extension reads
  * the editor-managed order and hidden items from its own settings.
  */
-internal fun injectNavBarFilter(target: TabDataFilterTarget) {
+private fun injectNavBarFilter(target: TabDataFilterTarget) {
     if (target.tabDataRegister > 0xff) {
         throw PatchException(
             "NewX tabData register v${target.tabDataRegister} exceeds the 8-bit " +
@@ -241,21 +239,18 @@ private fun NavBarItemContentTarget.injectReplacementOverride(tabDataConstructor
         val instanceRegister = scratchRegister()
         val workRegister = scratchRegister()
 
-        // Captured content keeps its receiver in a high local; direct content keeps the tab itself.
+        // Direct content keeps the tab in navigationRegister; move into workRegister for invoke-static.
         move(workRegister, navigationRegister, OBJECT_DESCRIPTOR)
-        navigationField?.let { iget(workRegister, workRegister, it) }
         invokeStatic(methodReference(OVERRIDE_ICON_DESCRIPTOR), workRegister, iconRegister)
         moveResult(workRegister, iconType)
         checkCast(workRegister, iconType)
         move(iconRegister, workRegister, OBJECT_DESCRIPTOR)
 
         move(workRegister, navigationRegister, OBJECT_DESCRIPTOR)
-        navigationField?.let { iget(workRegister, workRegister, it) }
         invokeStatic(methodReference(OVERRIDE_LABEL_DESCRIPTOR), workRegister, labelRegister)
         moveResult(labelRegister, STRING_DESCRIPTOR)
 
         move(workRegister, navigationRegister, OBJECT_DESCRIPTOR)
-        navigationField?.let { iget(workRegister, workRegister, it) }
         invokeStatic(methodReference(SHOULD_CLEAR_BADGE_DESCRIPTOR), workRegister)
         moveResult(workRegister, "Z")
         ifEqz(workRegister, Target.Original)
@@ -269,14 +264,6 @@ private fun NavBarItemContentTarget.injectReplacementOverride(tabDataConstructor
         )
         move(tabDataValueRegister, instanceRegister, OBJECT_DESCRIPTOR)
     }
-
-    // Preserve the receiver before the compiler reuses the parameter registers for the icon and
-    // the resolved label. Inserted last so the renderer call index above stayed valid.
-    if (navigationField != null) {
-        method.insertHook(index = 0, relocateBranchTargets = false) {
-            move(navigationRegister, method.p0Register, OBJECT_DESCRIPTOR)
-        }
-    }
 }
 
 /**
@@ -286,13 +273,25 @@ private fun NavBarItemContentTarget.injectReplacementOverride(tabDataConstructor
 private fun resolveItemNavBarDestination(
     spec: NavBarDestinationSpec,
     model: DrawerItemModel,
-): ResolvedNavBarDestination {
-    val titleResourceId = resourceId(ResourceType.STRING, spec.titleResourceName)
+): ResolvedNavBarDestination? {
+    val primaryTitleResourceId =
+        if (hasResourceId(ResourceType.STRING, spec.titleResourceName)) {
+            resourceId(ResourceType.STRING, spec.titleResourceName)
+        } else {
+            null
+        }
     val alternateTitleResourceId =
         spec.alternateTitleResourceName
             ?.takeIf { hasResourceId(ResourceType.STRING, it) }
             ?.let { resourceId(ResourceType.STRING, it) }
-    val titleResourceIds = listOfNotNull(titleResourceId, alternateTitleResourceId).map(Long::toInt).distinct()
+    val titleResourceId = primaryTitleResourceId ?: alternateTitleResourceId
+    if (titleResourceId == null) {
+        if (spec.optional) return null
+        throw PatchException(
+            "NewX required navigation destination title resource is missing: ${spec.titleResourceName}",
+        )
+    }
+    val titleResourceIds = listOfNotNull(primaryTitleResourceId, alternateTitleResourceId).map(Long::toInt).distinct()
     val branches = titleResourceIds.flatMap(model::branchesWithTitle).distinctBy { it.itemType }
     if (branches.isEmpty()) {
         val nested = titleResourceIds.flatMap(model::branchesWithNestedTitle).distinctBy { it.itemType }
@@ -321,10 +320,8 @@ private fun resolveItemNavBarDestination(
  */
 private fun injectItemClickCapture(model: DrawerItemModel) {
     val method = model.itemRenderer.mutableMethod()
-    val parameterWidths = method.parameterTypes.map { if (it == "J" || it == "D") 2 else 1 }
-    val firstParameterRegister = method.p0Register
-    val itemRegister = firstParameterRegister + parameterWidths.take(model.itemParameterIndex).sum()
-    val clickRegister = firstParameterRegister + parameterWidths.take(model.clickParameterIndex).sum()
+    val itemRegister = method.parameterRegister(model.itemParameterIndex)
+    val clickRegister = method.parameterRegister(model.clickParameterIndex)
     method.insertHook(
         index = 0,
         excludedRegisters = listOf(itemRegister, clickRegister),
@@ -369,7 +366,7 @@ private fun injectSettingsRegistrations(
 internal fun resolveIconDrawables(fields: Collection<FieldReference>): Map<String, Int> {
     val drawables = mutableMapOf<String, Int>()
     fields.groupBy { field -> field.definingClass }.forEach { (classType, classFields) ->
-        val iconClass = mutableClassDefBy(classType)
+        val iconClass = classDefBy(classType)
         val initializers =
             iconClass.methods.filter { method ->
                 method.name == "<clinit>" && method.parameterTypes.isEmpty() && method.returnType == "V"
@@ -389,7 +386,8 @@ internal fun resolveIconDrawables(fields: Collection<FieldReference>): Map<Strin
 }
 
 /** Maps each resolved static icon field to its drawable resource id. */
-internal fun MutableMethod.resolveIconDrawableMap(iconType: String): Map<String, Int> {
+private fun com.android.tools.smali.dexlib2.iface.Method.resolveIconDrawableMap(iconType: String): Map<String, Int> {
+    val instructions = implementation?.instructions?.toList().orEmpty()
     val drawables = linkedMapOf<String, Int>()
     var allocationRegister: Int? = null
     var drawableResource: Int? = null

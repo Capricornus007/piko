@@ -1,6 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="piko_name" translatable="false">Piko</string>
-    <string name="piko_title_settings">Piko beállítások</string>
-    <string name="piko_title_piko_patches">Piko javítások</string>
-</resources>
+<resources></resources>

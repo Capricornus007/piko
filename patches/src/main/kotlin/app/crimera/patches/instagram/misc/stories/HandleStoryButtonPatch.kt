@@ -16,10 +16,10 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.fieldAccess
+import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.PatchException
@@ -47,6 +47,12 @@ private object OtherStoryMenuFingerprint : Fingerprint(
     filters = listOf(
         // The first ordinary menu entry follows the branches for recommendations and other special cards.
         opcode(Opcode.IF_EQ),
+        methodCall(
+            definingClass = REEL_ITEM, parameters = emptyList(), returnType = "Z",
+            opcode = Opcode.INVOKE_VIRTUAL, location = MatchAfterImmediately(),
+        ),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
+        opcode(Opcode.IF_NEZ, location = MatchAfterImmediately()),
         fieldAccess(
             definingClass = "this", type = "Landroid/content/res/Resources;",
             opcode = Opcode.IGET_OBJECT, location = MatchAfterImmediately(),
@@ -74,9 +80,9 @@ internal object OnCLickStoryButtonFingerprint : Fingerprint(
     isStatic = true,
     returnType = "V",
     filters = listOf(
-        string("branded_content_click"),
         string("ReelOptionsDialog"),
         string("[INTERNAL] Pause Playback"),
+        string("mute_story_failure"),
     ),
 )
 
@@ -89,6 +95,37 @@ internal object SelfStoryOnCLickStoryButtonFingerprint : Fingerprint(
             opcode = Opcode.INVOKE_INTERFACE),
     ),
 )
+
+private fun patchStoryButtonIcons() {
+    val lookup = Fingerprint(
+        classFingerprint = SelfStoryAddStoryButtonFingerprint,
+        isStatic = true,
+        returnType = "I",
+        parameters = listOf("L", "Ljava/lang/CharSequence;"),
+        filters = listOf(
+            methodCall(smali = "Ljava/lang/Object;->toString()Ljava/lang/String;"),
+            opcode(Opcode.MOVE_RESULT_OBJECT, MatchAfterImmediately()),
+            literal(0),
+            opcode(Opcode.RETURN, MatchAfterImmediately()),
+        ),
+    ).match()
+
+    val (_, label, noIcon, result) = lookup.instructionMatches
+    val labelRegister = label.instruction.registersUsed.single()
+    val iconRegister = result.instruction.registersUsed.single()
+    if (noIcon.instruction.registersUsed != listOf(iconRegister) || labelRegister == iconRegister) {
+        throw PatchException("Unexpected story menu icon registers")
+    }
+
+    // Instagram jumps to the zero assignment only when no native icon matched the label.
+    lookup.method.addInstructions(
+        result.index,
+        """
+        invoke-static/range {v$labelRegister .. v$labelRegister}, $STORY_BUTTON_EXTENSION_CLASS->storyButtonIcon(Ljava/lang/String;)I
+        move-result v$iconRegister
+        """.trimIndent(),
+    )
+}
 
 private fun patchStoryDialogPlayback() {
     val pause = Fingerprint(
@@ -113,7 +150,7 @@ private fun patchStoryDialogPlayback() {
         Fingerprint(
             definingClass = STORY_BUTTON_EXTENSION_CLASS,
             name = name,
-            parameters = listOf(REEL_VIEWER) + target.parameterTypes.map { it.toString() },
+            parameters = listOf(REEL_VIEWER) + target.parameterTypes,
             returnType = "V",
         ).method.addInstruction(0, "invoke-virtual/range {p0 .. p${target.parameterTypes.size}}, $target")
     }
@@ -121,7 +158,7 @@ private fun patchStoryDialogPlayback() {
     // Some menu sheets retain their own dismiss listener and resume after the next dialog is shown.
     resume.method.apply {
         if (p0Register !in 1..15) throw PatchException("Unexpected story resume registers")
-        addInstructionsWithLabels(0, """
+        addInstructions(0, """
             iget-boolean v0, p0, $dialogOpen
             if-eqz v0, :resume
             return-void
@@ -138,6 +175,7 @@ val handleStoryButtonPatch =
         execute {
 
             patchStoryDialogPlayback()
+            patchStoryButtonIcons()
             val otherStoryMenu = OtherStoryMenuFingerprint.match()
             SelfStoryAddStoryButtonFingerprint.match().let {
                 val listIndex = it.instructionMatches.last().index
@@ -159,7 +197,7 @@ val handleStoryButtonPatch =
                 it.opcode == Opcode.IGET_OBJECT && field?.definingClass == REEL_ITEM && field.type == MEDIA_CLASS_NAME
             }
             val mediaRegister = mediaRead.registersUsed.first()
-            otherStoryMenu.method.addInstructionsWithLabels(
+            otherStoryMenu.method.addInstructions(
                 firstEntry.index,
                 """
                 if-eqz v$mediaRegister, :native_entry
@@ -204,7 +242,7 @@ val handleStoryButtonPatch =
                     }
 
                     // Pack the eight arguments into v0..v7 for invoke-range and keep the menu instance in v8.
-                    addInstructionsWithLabels(
+                    addInstructions(
                         0,
                         """
                         move-object/from16 v0, p$characterSequenceParameterIndex
