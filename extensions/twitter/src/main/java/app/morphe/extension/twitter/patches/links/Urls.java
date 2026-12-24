@@ -11,8 +11,7 @@ import com.twitter.model.json.core.JsonUrlEntity;
 import app.morphe.extension.twitter.Pref;
 import app.morphe.extension.twitter.settings.SettingsStatus;
 import app.morphe.extension.crimera.PikoUtils;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
+import com.x.models.ContextualPost;
 import java.net.URL;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,17 +36,20 @@ public class Urls {
         return entity;
     }
 
-    public static String changeDomain(String urlString) {
-        try {
-            String customDomainName = Pref.customSharingDomain();
-            if(customDomainName.length()<1) return urlString;
+    private static final String FULL_DOMAIN_PATTERN = "(?i)(?:[a-z0-9-]+\\.)+[a-z]{2,63}";
+    private static final String BARE_DOMAIN_PATTERN = "(?i)[a-z0-9-]+";
 
-            // Check for domain extension
-            String regex  = "(?:https?://)?(?:[\\w-]+\\.)+[a-z]{2,}(?:/[^\\s]*)?";
-            if(!(customDomainName.matches(regex))) {
-                //have .com as default extension just for safety reasons
-                customDomainName += ".com";
-            }
+    public static String changeDomain(String urlString) {
+        if (urlString == null) return null;
+
+        String customDomainName = normalizeCustomDomain(Pref.customSharingDomain());
+        if (customDomainName.length() < 1) return urlString;
+        if (customDomainName.matches(BARE_DOMAIN_PATTERN)) {
+            customDomainName += ".com";
+        }
+        if (!customDomainName.matches(FULL_DOMAIN_PATTERN)) return urlString;
+
+        try {
             URL url = new URL(urlString);
             String host = url.getHost();
             if (host.equalsIgnoreCase("x.com") || host.equalsIgnoreCase("twitter.com")) {
@@ -55,52 +57,32 @@ public class Urls {
             }
         } catch (Exception ex) {
             PikoUtils.logger(ex);
-            return urlString;
         }
         return urlString;
     }
 
-    /**
-     * 12.46.1: X's R8 obfuscated away the `com.x.models.ContextualPost` class name.
-     * The object passed here is `com.x.models.r1` (its toString still says
-     * "ContextualPost(canonicalPost=...)") taken from ShareTarget.d. Resolve the
-     * obfuscated author screen name reflectively:
-     *   r1.b (u0 canonicalPost) -> u0.f (mh author) -> mh.D() (screen name)
-     * If any step fails we return null; custom sharing domain still works, only the
-     * legacy username rewrite is skipped. No feature is deliberately disabled.
-     */
-    private static String obfuscatedScreenName(Object contextualPost) {
-        if (contextualPost == null) return null;
-        try {
-            Field canonicalField = contextualPost.getClass().getDeclaredField("b");
-            canonicalField.setAccessible(true);
-            Object canonical = canonicalField.get(contextualPost);
-            if (canonical == null) return null;
+    private static String normalizeCustomDomain(String value) {
+        if (value == null) return "";
 
-            Field authorField = canonical.getClass().getDeclaredField("f");
-            authorField.setAccessible(true);
-            Object author = authorField.get(canonical);
-            if (author == null) return null;
-
-            Method screenNameMethod = author.getClass().getMethod("D");
-            screenNameMethod.setAccessible(true);
-            Object name = screenNameMethod.invoke(author);
-            return name instanceof String ? (String) name : null;
-        } catch (Throwable ignored) {
-            return null;
+        String normalized = value.trim();
+        if (normalized.startsWith("https://")) {
+            normalized = normalized.substring("https://".length());
+        } else if (normalized.startsWith("http://")) {
+            normalized = normalized.substring("http://".length());
         }
+        while (normalized.endsWith("/")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+        return normalized;
     }
 
-    public static String hookShareSheetLink(Object contextualPost, String link){
-        if (link == null) return null;
+    public static String hookShareSheetLink(ContextualPost contextualPost, String link){
         try {
             if (SettingsStatus.legacyShareLink) {
                 Matcher matcher = POST_URL_PATTERN.matcher(link);
                 if (matcher.matches()) {
-                    String username = obfuscatedScreenName(contextualPost);
-                    if (username != null && username.length() > 0) {
-                        link = matcher.group(1) + username + matcher.group(2);
-                    }
+                    String username = contextualPost.getCanonicalPost().getAuthor().getScreenName();
+                    link = matcher.group(1) + username + matcher.group(2);
                 }
             }
         }catch (Exception ex) {

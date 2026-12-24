@@ -91,8 +91,7 @@ public class TimelineEntry {
     }
     public static JsonTimelineEntry checkEntry(JsonTimelineEntry jsonTimelineEntry) {
         try {
-            // 12.46.1-prod：stub 映射到 com.x.android.main.fragment.gk1，entryId 在欄位 c
-            String entryId = jsonTimelineEntry.c;
+            String entryId = jsonTimelineEntry.a;
             if (isEntryIdRemove(entryId)) {
                 return null;
             }
@@ -133,14 +132,6 @@ public class TimelineEntry {
         return (JsonSensitiveMediaWarning) patchInterface;
     }
     public static BlurImageInterstitial showSensitiveMedia(BlurImageInterstitial interstitial) {
-        return showSensitiveMedia ? null : interstitial;
-    }
-
-    // 12.46.1: BlurImageInterstitial is obfuscated (com.x.models.interstitial.e), so the
-    // typed overload above cannot be referenced from the patch. Use an Object-based
-    // filter instead: the patch nulls out MediaVisibilityResults.blurImageInterstitial
-    // by passing the raw field value through here.
-    public static Object filterBlurImageInterstitial(Object interstitial) {
         return showSensitiveMedia ? null : interstitial;
     }
     public static void showSensitiveImage(View view) {

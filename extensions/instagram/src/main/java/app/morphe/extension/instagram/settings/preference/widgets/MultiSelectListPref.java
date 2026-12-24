@@ -13,38 +13,44 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
 
+import app.morphe.extension.crimera.sharedPreference.SharedPref;
 import app.morphe.extension.instagram.constants.Constants;
+import app.morphe.extension.instagram.patches.devFlags.HookFlags.ActionBarButton;
 import app.morphe.extension.instagram.patches.navigation.NavigationBarPatch;
 import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.instagram.settings.ButtonLocationSetting;
 import app.morphe.extension.instagram.settings.Settings;
+import app.morphe.extension.instagram.settings.SettingsStatus;
 import app.morphe.extension.instagram.settings.StringSetting;
-import app.morphe.extension.instagram.settings.preference.Helper;
+import app.morphe.extension.instagram.settings.preference.PreferenceHelper;
 import app.morphe.extension.instagram.settings.preference.widgets.NavigationSettingsAccessPolicy.ActionBar;
 import app.morphe.extension.instagram.utils.Pref;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 
 public class MultiSelectListPref extends MultiSelectListPreference {
-    private static Helper helper;
+    private static PreferenceHelper helper;
+    private ActionBarButton[] nativeButtons;
 
     public MultiSelectListPref(Context context) {
         super(InstagramPreferenceStyle.dialogContext(context));
-        helper = new Helper(context);
+        helper = new PreferenceHelper(context);
         init();
     }
     
     public MultiSelectListPref(Context context, AttributeSet attrs) {
         super(context, attrs);
-        helper = new Helper(context);
+        helper = new PreferenceHelper(context);
         init();
     }
 
     public MultiSelectListPref(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        helper = new Helper(context);
+        helper = new PreferenceHelper(context);
         init();
     }
 
@@ -63,8 +69,7 @@ public class MultiSelectListPref extends MultiSelectListPreference {
                     });
                     return false;
                 }
-                helper.setValue(preference,newValue);
-                return true;
+                return helper.setValue(preference, newValue);
             }
         });
     }
@@ -104,29 +109,66 @@ public class MultiSelectListPref extends MultiSelectListPreference {
         return copy;
     }
 
+    private void setActionBarButtons(Set<String> buttons, ActionBarButton... nativeButtons) {
+        this.nativeButtons = nativeButtons;
+        Set<String> displayed = new HashSet<>(buttons);
+        for (ActionBarButton button : nativeButtons) {
+            if (!Boolean.FALSE.equals(button.override())) displayed.add(button.name());
+        }
+        setValues(displayed);
+    }
+
+    @Override
+    protected boolean shouldPersist() {
+        // Native buttons and layout buttons have separate stores. Keep Android's dialog state handling.
+        return nativeButtons == null && super.shouldPersist();
+    }
+
+    public boolean saveSelection(Set<String> selected) {
+        if (nativeButtons == null) return SharedPref.setSetPref(getKey(), selected);
+        Set<String> buttons = new HashSet<>(selected);
+        for (ActionBarButton button : nativeButtons) buttons.remove(button.name());
+        if (!SharedPref.setSetPref(getKey(), buttons)) return false;
+        for (ActionBarButton button : nativeButtons) {
+            boolean shown = selected.contains(button.name());
+            if (shown != getValues().contains(button.name())) button.setShown(shown);
+        }
+        return true;
+    }
+
     public void setInitialValue(StringSetting setting) {
         String key = setting.key;
         CharSequence[] entries = new CharSequence[]{};
         CharSequence[] entriesValues = new CharSequence[]{};
-        // Migrate legacy action visibility before the preference reads its saved selection.
-        if (key == Settings.ACTION_BAR_MAIN_FEED.key) {
-            Pref.mainFeedActionBarButtons();
-            entries = ResourceUtils.getStringArray("piko_array_action_bar_main_feed");
-            entriesValues = ResourceUtils.getStringArray("piko_array_action_bar_main_feed_val");
+        boolean home = Settings.ACTION_BAR_MAIN_FEED.key.equals(key);
+        if (home || Settings.ACTION_BAR_INBOX.key.equals(key)) {
+            // Migrate legacy Home actions before the preference reads its saved selection.
+            if (home) Pref.mainFeedActionBarButtons();
+            String array = home ? "piko_array_action_bar_main_feed" : "piko_array_action_bar_inbox";
+            entries = ResourceUtils.getStringArray(array);
+            entriesValues = ResourceUtils.getStringArray(array + "_val");
+            if (!SettingsStatus.customizeNavigationBar) {
+                // The Saved button needs the bridges from "Customize navigation bar".
+                List<CharSequence> keptEntries = new ArrayList<>();
+                List<CharSequence> keptValues = new ArrayList<>();
+                for (int i = 0; i < entriesValues.length; i++) {
+                    if (Constants.AB_SAVED_ICON.contentEquals(entriesValues[i])) continue;
+                    keptEntries.add(entries[i]);
+                    keptValues.add(entriesValues[i]);
+                }
+                entries = keptEntries.toArray(new CharSequence[0]);
+                entriesValues = keptValues.toArray(new CharSequence[0]);
+            }
         }
         else if (key == Settings.ACTION_BAR_USER_PROFILE.key) {
-            Pref.userProfileActionBarButtons();
+            setActionBarButtons(Pref.userProfileActionBarButtons(), ActionBarButton.MUSE, ActionBarButton.THREADS);
             entries = ResourceUtils.getStringArray("piko_array_action_bar_user_profile");
             entriesValues = ResourceUtils.getStringArray("piko_array_action_bar_user_profile_val");
         }
         else if (key == Settings.ACTION_BAR_CHAT.key) {
-            Pref.chatActionsWithCallDefaults();
+            setActionBarButtons(Pref.chatActionsWithCallDefaults(), ActionBarButton.BLENDS);
             entries = ResourceUtils.getStringArray("piko_array_action_bar_chat");
             entriesValues = ResourceUtils.getStringArray("piko_array_action_bar_chat_val");
-        }
-        else if (key == Settings.ACTION_BAR_INBOX.key) {
-            entries = ResourceUtils.getStringArray("piko_array_action_bar_inbox");
-            entriesValues = ResourceUtils.getStringArray("piko_array_action_bar_inbox_val");
         }
         else if (key == Settings.FILTER_STORY_BY_TYPE.key) {
             entries = ResourceUtils.getStringArray("piko_array_reel_type");

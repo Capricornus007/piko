@@ -212,13 +212,6 @@ public class Pref {
         return fleets;
     }
 
-    /** 2026-11-26：12.46.1 的 Fleets/Live Threads 改名搬遷為 Fleetline/Spaces bar，
-     *  新 patch 在唯一 mapper com.x.spaces.bar.q.f() 開頭呼叫此方法判断開關
-     *  （回傳 null 讓呼叫端既有 if-eqz 略過該 item）。 */
-    public static boolean hideLiveThreads() {
-        return Utils.getBooleanPref(Settings.TIMELINE_HIDE_LIVETHREADS);
-    }
-
     public static Map polls(Map map) {
         if (Utils.getBooleanPref(Settings.TIMELINE_SHOW_POLL_RESULTS)) {
             try {
@@ -282,33 +275,18 @@ public class Pref {
         return !Utils.getBooleanPref(Settings.TIMELINE_HIDE_BANNER);
     }
 
-    /**
-     * 2026-12-01（X 12.48.0）：timeline tab 單例從 m/l 重新指派為
-     * o(ForYou)/n(Following)；hide_forYou 時把 ForYou(o) 換成 Following(n)，
-     * 反之亦然。反射失敗安全 no-op。
-     */
-    public static Object timelineTab(Object tab) {
-        if(tab == null) return tab;
-        String val = Utils.getStringPref(Settings.CUSTOM_TIMELINE_TABS);
-        if(val == null || val.equals("show_both")) return tab;
-
-        String name = tab.toString();  // com.x.home.o/n 的 toString() = "ForYou"/"Following"
-        if(val.equals("hide_forYou") && "ForYou".equals(name)){
-            return siblingInstance(tab, "com.x.home.n");
+    public static int timelineTab(int tabId) {
+        if(tabId == 17 || tabId == 34){
+            String val = Utils.getStringPref(Settings.CUSTOM_TIMELINE_TABS);
+            // If you want to hide forYou send followin tab Id and vice-versa.
+            if(val.equals("hide_forYou")){
+                return 34;
+            }
+            if (val.equals("hide_following")){
+                return 17;
+            }
         }
-        if(val.equals("hide_following") && "Following".equals(name)){
-            return siblingInstance(tab, "com.x.home.o");
-        }
-        return tab;
-    }
-
-    private static Object siblingInstance(Object current, String className) {
-        try {
-            Object inst = Class.forName(className).getField("INSTANCE").get(null);
-            return inst != null ? inst : current;
-        } catch (Throwable t) {
-            return current; // R8 日後改 class 名時安全降級
-        }
+        return tabId;
     }
 
     public static boolean enableForceTranslate() {
@@ -345,10 +323,7 @@ public class Pref {
         if(Utils.getBooleanPref(Settings.TIMELINE_ENABLE_VID_AUTO_ADVANCE)){
             return 1;
         }
-        // 2026-11-26：12.46.1 自動播放設定從 int 閾值改為 boolean（getBoolean）。
-        // 本方法返回值被 move-result 接收覆蓋該 boolean；Dalvik 中 0=false、非0=true，
-        // 舊的 -1 會被當成 true 導致「停用」失效。boolean 語意必須回 0。
-        return 0;
+        return -1;
     }
 
     public static boolean hideHiddenReplies(boolean bool){

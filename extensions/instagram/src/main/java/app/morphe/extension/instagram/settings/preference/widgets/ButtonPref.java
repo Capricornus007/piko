@@ -7,6 +7,7 @@
 package app.morphe.extension.instagram.settings.preference.widgets;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.preference.Preference;
 import android.util.AttributeSet;
@@ -17,12 +18,13 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.instagram.patches.customise.emoji.EmojiFontStorage;
 import app.morphe.extension.instagram.settings.ActivityHook;
+import app.morphe.extension.instagram.settings.SettingsReset;
 import app.morphe.extension.instagram.constants.Constants;
 import app.morphe.extension.instagram.settings.preference.fragments.FragmentHook;
 import app.morphe.extension.instagram.patches.customise.font.FontStorage;
 import app.morphe.extension.instagram.patches.download.DownloadMapping;
 import app.morphe.extension.instagram.patches.devFlags.RecommendedFlags;
-import app.morphe.extension.instagram.constants.UI;
+import app.morphe.extension.instagram.settings.preference.SettingsCategory;
 import app.morphe.extension.instagram.utils.InstaUtils;
 import app.morphe.extension.instagram.patches.focusLock.FocusLockDialogs;
 import app.morphe.extension.instagram.patches.dm.HiddenChats;
@@ -54,6 +56,14 @@ public class ButtonPref extends Preference {
     }
 
 
+    private void confirmFontDeletion(Runnable deleteFont) {
+        new AlertDialog.Builder(InstagramPreferenceStyle.dialogContext(context))
+                .setMessage(getTitle())
+                .setNegativeButton(str("piko_cancel"), null)
+                .setPositiveButton(str("piko_delete"), (dialog, which) -> deleteFont.run())
+                .show();
+    }
+
     private static void showFontDeleteResult(FontStorage.DeleteResult result) {
         Utils.showToastShort(str(
                 result == FontStorage.DeleteResult.DELETED ? "piko_pref_delete_font_success" :
@@ -79,24 +89,24 @@ public class ButtonPref extends Preference {
                         ActivityHook.launchFragment((Activity) context, key);
 
                     } else if (key.equals("piko_reset_pref")) {
-                        InstaUtils.showResetSettingsDialog(context);
+                        SettingsReset.showConfirmationDialog(context);
 
                     } else if (key.equals("piko_focus_lock_action")) {
                         FocusLockDialogs.onActionPressed(context, ButtonPref.this);
 
                     } else if (key.equals("piko_pref_delete_font")) {
-                        showFontDeleteResult(FontStorage.delete());
+                        confirmFontDeletion(() -> showFontDeleteResult(FontStorage.delete()));
                     } else if (key.equals("piko_pref_delete_emoji")) {
-                        Utils.runOnBackgroundThread(() -> {
+                        confirmFontDeletion(() -> Utils.runOnBackgroundThread(() -> {
                             FontStorage.DeleteResult result = EmojiFontStorage.delete();
                             Utils.runOnMainThread(() -> showFontDeleteResult(result));
-                        });
+                        }));
 
                     } else if (key.equals("piko_export_experiment_list")) {
-                        InstaUtils.decompileExperiments(false);
+                        InstaUtils.exportExperiments(false);
 
                     } else if (key.equals("piko_export_experiment_mappings")) {
-                        InstaUtils.decompileExperiments(true);
+                        InstaUtils.exportExperiments(true);
 
                     } else if (key.equals("piko_download_id_mapping")) {
                         DownloadMapping.downloadMapping();
@@ -111,7 +121,7 @@ public class ButtonPref extends Preference {
                     } else if (key.equals("view_deleted_messages")) {
                         SavedMessagesHook.openDeletedMessages(context);
 
-                    } else if (isFragmentNavigation(key)) {
+                    } else if (FragmentHook.isFragmentKey(key)) {
                         FragmentHook.startFragment(key);
 
                     } else if (key.equals("piko_rec_flags_refresh_file")) {
@@ -128,14 +138,14 @@ public class ButtonPref extends Preference {
 
     @Override
     protected View onCreateView(ViewGroup parent) {
-        return InstagramPreferenceStyle.createPreferenceView(context, InstagramPreferenceStyle.TRAILING_CHEVRON, iconResourceNameForKey(getKey()));
+        return InstagramPreferenceStyle.createPreferenceView(context, InstagramPreferenceStyle.TRAILING_CHEVRON, SettingsCategory.iconResourceNameForKey(getKey()));
     }
 
     @Override
     protected void onBindView(View view) {
         String key = getKey();
         InstagramPreferenceStyle.bindText(this, view);
-        InstagramPreferenceStyle.bindIcon(view, iconResourceNameForKey(key));
+        InstagramPreferenceStyle.bindIcon(view, SettingsCategory.iconResourceNameForKey(key));
         InstagramPreferenceStyle.setTrailingVisible(view, hasVisibleTrail(key));
         InstagramPreferenceStyle.setPressedHighlightEnabled(
                 view,
@@ -143,12 +153,8 @@ public class ButtonPref extends Preference {
         );
     }
 
-    private static boolean isFragmentNavigation(String key) {
-        return key != null && key.startsWith("piko_frag_");
-    }
-
     private static boolean hasVisibleTrail(String key) {
-        return isFragmentNavigation(key)
+        return FragmentHook.isFragmentKey(key)
                 || (key != null
                 && (key.equals("piko_export_dev_overrides")
                 || key.equals("piko_import_dev_overrides")
@@ -172,7 +178,7 @@ public class ButtonPref extends Preference {
     }
 
     private static boolean hasPressedHighlight(String key) {
-        return isFragmentNavigation(key)
+        return FragmentHook.isFragmentKey(key)
                 && !Constants.PIKO_FRAGMENT_FOCUS_LOCK.equals(key)
                 && !Constants.PIKO_FRAGMENT_REC_FLAGS.equals(key);
     }
@@ -183,63 +189,4 @@ public class ButtonPref extends Preference {
             notifyChanged();
         }
     }
-
-    public static String iconResourceNameForKey(String key) {
-        if (key == null) {
-            return null;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_ADS)) {
-            return UI.DRAWABLE_ADS_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_GHOST)) {
-            return UI.DRAWABLE_GHOST_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_STORY)) {
-            return UI.DRAWABLE_STORY_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_LINKS)) {
-            return UI.DRAWABLE_LINK_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_DISTRACTION_FREE)) {
-            return UI.DRAWABLE_TARGET_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_APPEARANCE)) {
-            return UI.DRAWABLE_APPEARANCE_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_PROFILE)) {
-            return UI.DRAWABLE_PROFILE_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_POSTS)) {
-            return UI.DRAWABLE_POSTS_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_REELS)) {
-            return UI.DRAWABLE_REELS_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_DOWNLOAD_MEDIA)) {
-            return UI.DRAWABLE_DOWNLOAD_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_NAV_BTNS)) {
-            return UI.DRAWABLE_STACK_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_DEV_OPTIONS)) {
-            return UI.DRAWABLE_GEAR_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_ABOUT)) {
-            return UI.DRAWABLE_DEBUG_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_ACTION_BAR)) {
-            return UI.DRAWABLE_COLLECTIONS_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_DM)) {
-            return UI.DRAWABLE_DM_ICON;
-        }
-        if (key.equals(Constants.PIKO_FRAGMENT_FILTER_CONTENT)) {
-            return UI.DRAWABLE_FILTER_ICON;
-        }
-        if(key.equals(Constants.PIKO_FRAGMENT_INSTANTS)){
-            return UI.DRAWABLE_INSTANTS_ICON;
-        }
-        return null;
-    }
-
 }

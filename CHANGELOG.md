@@ -1,398 +1,576 @@
-## [3.13.0](https://github.com/Capricornus007/piko/compare/v3.12.28...v3.13.0) (2026-12-01)
+## [3.14.0](https://github.com/Capricornus007/piko/compare/v3.13.0...v3.14.0) (2026-12-24)
 
 ### 🐛 Bug Fixes
 
-* Declare NewX compatibility for "Disable Play Store updates" patch ([1feef65](https://github.com/Capricornus007/piko/commit/1feef65e2e69ac9f331c09aacf3c263cbd3ce9bb))
-* **Disable Play Store updates:** Show original version code in crash logs ([4dc764c](https://github.com/Capricornus007/piko/commit/4dc764cc3068683acd6d27cfec4b84ba50e1c1c7))
-* Ignore touches on a bottom sheet while it closes ([#2331](https://github.com/Capricornus007/piko/issues/2331)) ([c918af4](https://github.com/Capricornus007/piko/commit/c918af4ed81f762ee24ec7799385ced7aaf97eb2))
-* **Instagram:** Account for static shortcuts when publishing DM share targets ([3f4a9ad](https://github.com/Capricornus007/piko/commit/3f4a9adce3fd45a4dbf2d89193c046e1c0a334d4))
-* **Instagram:** Align patch dependencies and restore standalone DM features ([2966372](https://github.com/Capricornus007/piko/commit/29663729bc0605cbcc567c1dfdd16bbea36517ad))
-* **Instagram:** Hide inline download button on own stories ([394149b](https://github.com/Capricornus007/piko/commit/394149bec1934356f8da0619aa701d254c021926))
-* **Instagram:** Hide suggested accounts in notifications ([738e4c9](https://github.com/Capricornus007/piko/commit/738e4c9148ee4f4d14b98f4c2ce1fae1e4b38f1e))
-* **Instagram:** Hide the floating stories tray in the home feed ([67d40a2](https://github.com/Capricornus007/piko/commit/67d40a2feeebcd0a3ea5445487def62817f543fb))
-* **Instagram:** Hide the notes tray across inbox layouts ([c9ecc15](https://github.com/Capricornus007/piko/commit/c9ecc15404778d052871de21b452a8ae3f094b03))
-* **Instagram:** Keep deleted messages visible during the back transition ([d1cf592](https://github.com/Capricornus007/piko/commit/d1cf59239e76b0d3ab5e6db6a954616b8d1edbb6))
-* **Instagram:** Pair custom font allocations with their constructors ([4773967](https://github.com/Capricornus007/piko/commit/4773967d8bc05b5b5a0251657e8e3914f4f45ef7))
-* **Instagram:** Prefer the highest download quality and reuse cached alternatives ([21550c1](https://github.com/Capricornus007/piko/commit/21550c1fd87bb552a655d1b0f22ba70b9275a87e))
-* **Instagram:** Preserve emoji widths with custom fonts ([a937ff7](https://github.com/Capricornus007/piko/commit/a937ff7a04fd574d6608e0e2fd26dc3555702b07))
-* **Instagram:** Prevent back gestures from selecting a settings row ([24ccfa3](https://github.com/Capricornus007/piko/commit/24ccfa33067e081b40d8ac2c379a497f30fbae0b))
-* **Instagram:** Recognize word boundaries in mixed-script settings searches ([7526295](https://github.com/Capricornus007/piko/commit/7526295d9592289cd6101f845093acf23558c629))
-* **Instagram:** Remove the gap left by the hidden story like button ([ad266f0](https://github.com/Capricornus007/piko/commit/ad266f03c41446c7bda0db3595dbfdd8b9e14042))
-* **Instagram:** Restore previews in the download selection sheet ([4365fd6](https://github.com/Capricornus007/piko/commit/4365fd6cf48a7edc830ea4cbaf2a3c86c78ca322))
-* **Instagram:** Restore standalone onboarding permission prompt blocking ([ea36a69](https://github.com/Capricornus007/piko/commit/ea36a6989723d38a5021ad9eba51469877ee897d))
-* **Instagram:** Save audio as .m4a and report failed post and DM downloads ([#2332](https://github.com/Capricornus007/piko/issues/2332)) ([1072b57](https://github.com/Capricornus007/piko/commit/1072b573bf0a3404c0ba0400b15dbeb928de492a))
-* **Instagram:** Save whole images instead of truncated ones ([#2294](https://github.com/Capricornus007/piko/issues/2294)) ([09cc0a5](https://github.com/Capricornus007/piko/commit/09cc0a5629d9b89fbe72168ffd1fd7430b38b296))
-* **Instagram:** Show settings and menu actions only when their features are available ([81b06b9](https://github.com/Capricornus007/piko/commit/81b06b9d4d53df276d995367ba91899f3cced9cf))
-* **Instagram:** Stop downloads losing completion notifications and same-name items ([#2330](https://github.com/Capricornus007/piko/issues/2330)) ([1086e10](https://github.com/Capricornus007/piko/commit/1086e108cda17a49676012dd12bf49dd761da527))
-* **Instagram:** Validate story item limits and preserve text settings on save failure ([c80cb42](https://github.com/Capricornus007/piko/commit/c80cb428a0587f2038dcd1c760e90ebc73507b56))
-* **Twitter:** "Custom sharing domain" for old X fails ([ddb8d86](https://github.com/Capricornus007/piko/commit/ddb8d8684325d15923b14374ed96c02bb3e186d3))
-* **Twitter:** Add `Spoof client version` patch to fix XChat "Update Required" ([#2302](https://github.com/Capricornus007/piko/issues/2302)) ([8d265d8](https://github.com/Capricornus007/piko/commit/8d265d819240f0ec48ab52c06dbc17d479f10f1b))
-* **Twitter:** Append Piko Settings row instead of replacing Additional resources in NewX ([72c6555](https://github.com/Capricornus007/piko/commit/72c6555db7d37ff786248dac357669683f717d65))
-* **Twitter:** Distinguish the inline download layout from shared event emitters ([7cf6b31](https://github.com/Capricornus007/piko/commit/7cf6b31abf9721cff78f84b5c1270a58eb57119c))
-* **Twitter:** Download every image from reposts with the inline download button ([e1d3157](https://github.com/Capricornus007/piko/commit/e1d315719c37392648b6ccf681df83f0efdaad95))
-* **Twitter:** Enable legacy patches by default again ([962967c](https://github.com/Capricornus007/piko/commit/962967c0140284a136c2344a4c431c48246ae048))
-* **Twitter:** Fail closed when a NewX drawer icon-mapper list lacks a proven anchor row ([178a5f6](https://github.com/Capricornus007/piko/commit/178a5f6f215560503ecef9d301153287f66c82f1))
-* **Twitter:** Follow delegated NewX post menu icon and click rendering ([96dc8f4](https://github.com/Capricornus007/piko/commit/96dc8f400b1eba469150e2057f4ef35fdda9ac2a))
-* **Twitter:** Follow the native Photos gallery navigation call ([0497a70](https://github.com/Capricornus007/piko/commit/0497a705fcb4753405edcd0ad6c11e0e8916a07c))
-* **Twitter:** Hide iconless Grok rows in customized drawer ([a4ecf18](https://github.com/Capricornus007/piko/commit/a4ecf18d59cfabf7af8c6a4c6232c1926511606d))
-* **Twitter:** Keep timeline refresh guards after removal of the home Back handler ([2ea758b](https://github.com/Capricornus007/piko/commit/2ea758ba5f76b6d48a5fd0f168e855b3b62a6451))
-* **Twitter:** Open Piko Settings when tapped from NewX Settings Search ([5d4f053](https://github.com/Capricornus007/piko/commit/5d4f053ed6a811abad84ce97c81388fb076b6434))
-* **Twitter:** Patch PostDetail reply sorting seeds and harden 12.45.1 resolvers ([3964f71](https://github.com/Capricornus007/piko/commit/3964f71a93c6116fcb44765cd8115f3f30fedf4c))
-* **Twitter:** Remember reply sorting from the typed selection handler ([f372070](https://github.com/Capricornus007/piko/commit/f372070c0309b1c1ef79f8d1399b4da4aa49b592))
-* **Twitter:** Resolve direct NewX navigation bar content ([ba95273](https://github.com/Capricornus007/piko/commit/ba952735e04590324b8126fd92e23e7cf1a84757))
-* **Twitter:** Resolve NewX media menu titles and list types ([65619b8](https://github.com/Capricornus007/piko/commit/65619b8537e15c69d4daedb0846b51fc8f98a6f8))
-* **Twitter:** Resolve NewX palette, like and tab tint changes ([7b21a09](https://github.com/Capricornus007/piko/commit/7b21a09bd337f1605988ce1536d51d97e3185fcc))
-* **Twitter:** Resolve offline downloads after the rollout switch was removed ([1a277e6](https://github.com/Capricornus007/piko/commit/1a277e683e4fbcb631bf29b403ad5d486a89e477))
-* **Twitter:** Resolve Spaces bar with multiple action callbacks ([a407a76](https://github.com/Capricornus007/piko/commit/a407a762c128fd1e931d17b530e36e903bb2d072))
-* **Twitter:** Resolve the For You refresh controller from live page state ([2238670](https://github.com/Capricornus007/piko/commit/22386702ce2d2c10b5318fe5d5868147ee4784dc))
-* **Twitter:** Restore Piko settings after the drawer Settings row on 12.45.1 ([9ee46c6](https://github.com/Capricornus007/piko/commit/9ee46c651918f6f7dbd10963886c7558d4bc4444))
-* **Twitter:** Support item-based NewX drawer navigation ([562f272](https://github.com/Capricornus007/piko/commit/562f2722e81e5d02a258ae38386d97d9c8f16c07))
-* **Twitter:** Unwrap timeline modules and use own media list in NewX profile photos gallery ([11e2eb8](https://github.com/Capricornus007/piko/commit/11e2eb80f82a73e72ca29a2dc6eb06d4a92ab189))
+* **Instagram:** Download carousel photos at higher resolution ([3859a7d](https://github.com/Capricornus007/piko/commit/3859a7d16202f7204f2b270923f708cb73258aaa))
+* **Instagram:** Hide suggested accounts between stories ([c9fc1df](https://github.com/Capricornus007/piko/commit/c9fc1dff83cea8474f097f128467aaabedf8cbdd))
+* **Instagram:** Keep Reels above the tab bar with a custom startup tab ([#2622](https://github.com/Capricornus007/piko/issues/2622)) ([66deb62](https://github.com/Capricornus007/piko/commit/66deb6231a88b4ad6dd2b4c603437fe94b0e39c9))
+* **Instagram:** Keep using a cached video after Instagram signs its link again ([#2628](https://github.com/Capricornus007/piko/issues/2628)) ([c3e6ebe](https://github.com/Capricornus007/piko/commit/c3e6ebe45c1a91be13ca732978db610e5444b555))
+* **Instagram:** make buttons follow active Material You colors ([#2603](https://github.com/Capricornus007/piko/issues/2603)) ([5c5c6c2](https://github.com/Capricornus007/piko/commit/5c5c6c29553476880676f5d09cf8b425db5975da))
+* **Instagram:** Preserve custom app icon edge colors during launcher animations ([216f3ed](https://github.com/Capricornus007/piko/commit/216f3ed555fe6bdd76b09d9479b90251deb18649))
+* **Instagram:** Prevent captions from opening comments when disabled ([0d56ba5](https://github.com/Capricornus007/piko/commit/0d56ba54702390e0614b3fbb9cf018a28bfaa871))
+* **Instagram:** Respect the default viewer for saved Instants ([#2618](https://github.com/Capricornus007/piko/issues/2618)) ([ba4a328](https://github.com/Capricornus007/piko/commit/ba4a328672f378dd41391bcfa1ba28d82b8b7718)), closes [#2284](https://github.com/Capricornus007/piko/issues/2284)
+* **Instagram:** Save Focus Lock changes before restarting ([5fe52c6](https://github.com/Capricornus007/piko/commit/5fe52c698d537327e5928a0fd7abe513a2b8a020))
+* **Instagram:** Save media while the download folder is still loading ([9bda6e5](https://github.com/Capricornus007/piko/commit/9bda6e5611005d11018992c710261de0cde59a2a))
+* **Instagram:** Scroll smoothly to the oldest chat message ([7df0d58](https://github.com/Capricornus007/piko/commit/7df0d589b668944babd406e02c16c42d55951f1a))
+* **Instagram:** Show the splash screen immediately when opening from the app icon ([#2624](https://github.com/Capricornus007/piko/issues/2624)) ([b053c5e](https://github.com/Capricornus007/piko/commit/b053c5ebaf74fb224efea4c140989f008ad4788f))
+* **Instagram:** Skip app icon changes when launcher aliases are missing ([2280761](https://github.com/Capricornus007/piko/commit/22807615776c8e93b4a602272e2e38b8d1ee169a))
+* **Instagram:** Skip tutorial samples when saving Instants ([8a03901](https://github.com/Capricornus007/piko/commit/8a03901bc5f2c432f1e8a7fdd7e37d7c64a20c8c))
+* **Twitter:** Gate NewX bookmark folders drawer shortcut on Profile item ([03956f8](https://github.com/Capricornus007/piko/commit/03956f86bb61899f6cfb5eec783f68df7dc21d23))
+* **Twitter:** Harden NewX download, refresh, reply sorting, and post options patches for 12.49.0 ([5abcf40](https://github.com/Capricornus007/piko/commit/5abcf4098d4168df119856ea4f5928e242dd1c65))
+* **Twitter:** Harden NewX patches for 12.48 bytecode and model changes ([e5f7a1d](https://github.com/Capricornus007/piko/commit/e5f7a1db854f60cb8e844b6c95dcf292271eac64))
+* **Twitter:** Harden NewX timeline tabs and unlock downloads for 12.50.0-prod.01 ([d0c16c9](https://github.com/Capricornus007/piko/commit/d0c16c9e750d7644a4463a074e4942d29b33bb51))
+* **Twitter:** Hook NewX feature switch peek accessors ([e30aec5](https://github.com/Capricornus007/piko/commit/e30aec5761b628ba496cc97cfab93dc28cfc04d7))
+* **Twitter:** Match outlined item-event consumers in NewX profile photos gallery ([6b54be9](https://github.com/Capricornus007/piko/commit/6b54be9187d4217b35032b4d6060417133071a59))
+* **Twitter:** Prefer $default repository seed over Relevance cache check in DefaultReplySortingPatch ([1830e90](https://github.com/Capricornus007/piko/commit/1830e9023937d23d87c2f7f8ee4d7ec7dbdaeb8c))
+* **Twitter:** Support 12.49.0 in RestoreTimelinePositionPatch without native TimelineResumePosition ([e6c2260](https://github.com/Capricornus007/piko/commit/e6c2260ebad630e99d18f2aedf172aa2a46b1394))
 
 ### ✨ New Features
 
-* **Instagram:** Add "Custom emoji font" patch ([#2288](https://github.com/Capricornus007/piko/issues/2288)) ([21244bc](https://github.com/Capricornus007/piko/commit/21244bcc26e96d6dca3c904526cd21a8e37ff3ed))
-* **Instagram:** Add Disable swipe-up quick reactions patch ([17d2639](https://github.com/Capricornus007/piko/commit/17d26393b3b745b1f28aa9a60563c344c558dfa4))
-* **Instagram:** Add Hide Reels comment bar patch ([cab504a](https://github.com/Capricornus007/piko/commit/cab504a3ec73712125e3f5948d57275a05d3bf3e))
-* **Instagram:** Add options for already downloaded media ([13d6ccb](https://github.com/Capricornus007/piko/commit/13d6ccbfd5ab4bad7ef8c4f476f713cf01aef1d8))
-* **Instagram:** Add original signers patch ([2cac26d](https://github.com/Capricornus007/piko/commit/2cac26d4bc1f01c80f94ab1b3b3ac51b929413a5))
-* **Instagram:** Add Pause Reels watch history patch ([1f86a86](https://github.com/Capricornus007/piko/commit/1f86a86714deb32a472ae3f0e52340decc2924eb))
-* **Instagram:** Add recommended flags ([79f805e](https://github.com/Capricornus007/piko/commit/79f805e4c029dcc8e94920329341be35d25f1bfb))
-* **Instagram:** Add recommended flags ([bae3106](https://github.com/Capricornus007/piko/commit/bae310628d486075ccec55bd8c8f71111b5f5264))
-* **Instagram:** Add recommended flags ([c611886](https://github.com/Capricornus007/piko/commit/c61188663e3d9d7982f35c3a4a488bcd67a9c17a))
-* **Instagram:** Add recommended flags ([673dac8](https://github.com/Capricornus007/piko/commit/673dac8744bf59ead7aef84a6478ac4c61e1d41a))
-* **Instagram:** Add recommended flags ([38e0976](https://github.com/Capricornus007/piko/commit/38e0976ddf9d60e97a2343382e69b58d9970eee2))
-* **Instagram:** Allow screenshots in Instants ([e314af2](https://github.com/Capricornus007/piko/commit/e314af27510ea8cbd4312dd417a77ddbe7eaaceb))
-* **Instagram:** Extend inbox lock to deleted message history ([b68439b](https://github.com/Capricornus007/piko/commit/b68439b4c57711efcc44eef2a7d24b1cb76f2334))
-* **Instagram:** Include recommended flags in settings backups ([32f49e1](https://github.com/Capricornus007/piko/commit/32f49e117e5c57507cbd622288b604ee1f901a34))
-* **Instagram:** Send GIFs from the keyboard's GIF picker in DMs ([#2303](https://github.com/Capricornus007/piko/issues/2303)) ([a0d905e](https://github.com/Capricornus007/piko/commit/a0d905e013b30dcbd9146c3f6c056b0ca6e1cf4d))
-* **Twitter:** Add `Fix 20 photos support` patch for old X ([a0110b2](https://github.com/Capricornus007/piko/commit/a0110b2c618c0f0d3916e2392158de267f6084db))
-* **Twitter:** Add grid view toggle to NewX inline download picker ([8c88f53](https://github.com/Capricornus007/piko/commit/8c88f5355da9926d457b677fc5fdfe484a1c248a))
-* **Twitter:** Add panorama strip layout and default NewX picker to staggered ([cf7b200](https://github.com/Capricornus007/piko/commit/cf7b20018b32158fc34508813a567c67daeb226e))
-* **Twitter:** Add staggered layout and grid columns to NewX download picker ([e9028e7](https://github.com/Capricornus007/piko/commit/e9028e772b06d567b2698057acae1d4c4910c424))
-* **Twitter:** Add support for newer twitter versions ([7cd08a3](https://github.com/Capricornus007/piko/commit/7cd08a3709022f815343c68afdec9cf19237b967))
-* **Twitter:** Add support for X 12.44.0 and 12.45.1 ([7ca4eb5](https://github.com/Capricornus007/piko/commit/7ca4eb5907036acf3e2a7dc722f1143daba4b3f8))
-* **Twitter:** Add support for X 12.46.1 and migrate NewX UI patches to string-anchored gates ([95445e6](https://github.com/Capricornus007/piko/commit/95445e6ba8a86852617f2fb64c62370dbf441323))
-* **Twitter:** Group patches into NewX patches and Old patches ([5422737](https://github.com/Capricornus007/piko/commit/5422737fd6aed96a21bb73fcdece9990ca113a35))
-* **Twitter:** Show a clear error message when attempting to apply old patches to NewX ([07709b2](https://github.com/Capricornus007/piko/commit/07709b248bc6d2f461b70b9595a18b519624be98))
+* **Instagram:** Add a Saved button to the Home action bar ([#2611](https://github.com/Capricornus007/piko/issues/2611)) ([9dc8fa1](https://github.com/Capricornus007/piko/commit/9dc8fa1141c42c2179551d4e16cd6958e7a8d804)), closes [#2605](https://github.com/Capricornus007/piko/issues/2605)
+* **Instagram:** Add a Saved button to the Inbox action bar ([cc15e1d](https://github.com/Capricornus007/piko/commit/cc15e1daa0c80b369d65b3ca65a09f80da3fc1c3))
+* **Instagram:** Add Change app icon patch ([61b95e4](https://github.com/Capricornus007/piko/commit/61b95e4d67f5854db5dd93705e76afa737db3810))
+* **Instagram:** Add Copy media comment patch ([#2501](https://github.com/Capricornus007/piko/issues/2501)) ([e0489d7](https://github.com/Capricornus007/piko/commit/e0489d7e18b9e6542e6054b68af20afe1785a04c))
+* **Instagram:** Add Disable feed auto-refresh patch ([8a21c3c](https://github.com/Capricornus007/piko/commit/8a21c3c6eea7a5e0c8f7eac30151379b9c5870bd))
+* **Instagram:** Add Following and Favorites as startup tabs ([71d0b57](https://github.com/Capricornus007/piko/commit/71d0b57791ff9efef12c6188397d3b3edc72cbf9))
+* **Instagram:** Add Hide follow button patch ([b959094](https://github.com/Capricornus007/piko/commit/b95909422f1eb6d3d45b3e18483ce521efc6f170))
+* **Instagram:** Add Open Reels on Following patch ([2755d97](https://github.com/Capricornus007/piko/commit/2755d9747546c9fc244b5ed5d9c99e3abc580585))
+* **Instagram:** Add options to copy usernames and full names from Stories ([2ac2e99](https://github.com/Capricornus007/piko/commit/2ac2e9936773377792d9fdea13c663b3273d1db7))
+* **Instagram:** Add post details and download dates to filename templates ([3e98cba](https://github.com/Capricornus007/piko/commit/3e98cbad5fefdd7e633cf0074841b9fd65fdd8fa))
+* **Instagram:** Add recommended flags ([d945e51](https://github.com/Capricornus007/piko/commit/d945e5179f476d2743c987641c029ba9118634e4))
+* **Instagram:** Add recommended flags ([2fd1712](https://github.com/Capricornus007/piko/commit/2fd17123d9436f8f2cba4f0735d42f84b83d794c))
+* **Instagram:** Add recommended flags ([e4321e9](https://github.com/Capricornus007/piko/commit/e4321e901bc2c490e171fbfecdec5fcf528de69a))
+* **Instagram:** Add recommended flags ([e98aa0f](https://github.com/Capricornus007/piko/commit/e98aa0f38bd285ac3bbc259dcc6fe6621c4fd26a))
+* **Instagram:** Add recommended flags ([f724a1e](https://github.com/Capricornus007/piko/commit/f724a1e490ccbecd2243929c7c63fd881f88de1d))
+* **Instagram:** Add recommended flags ([adb0809](https://github.com/Capricornus007/piko/commit/adb0809482f6ec658990bae5471a878f0bbfd74a))
+* **Instagram:** Add recommended HDR flags and filter out flags unavailable in 456 ([b665326](https://github.com/Capricornus007/piko/commit/b6653262a19538ff3568df39e9052a13f0cc1348))
+* **Instagram:** Add Saved shortcut to the navigation bar ([#2524](https://github.com/Capricornus007/piko/issues/2524)) ([ce88017](https://github.com/Capricornus007/piko/commit/ce880176faba73b1b643e3942db7d6aa8d40aa63))
+* **Instagram:** Custom Material You seed color ([#2503](https://github.com/Capricornus007/piko/issues/2503)) ([381d7ca](https://github.com/Capricornus007/piko/commit/381d7ca82d5c15b0b43677ee4346912ccb3f6df7))
+* **Instagram:** Integrate DM and story receipts after interactions into anonymous viewing patches ([6b58f26](https://github.com/Capricornus007/piko/commit/6b58f26f989d6f3e03fc959636662bec885a2697))
+* **Instagram:** make splash screen follow active appearance settings ([#2584](https://github.com/Capricornus007/piko/issues/2584)) ([d5136e4](https://github.com/Capricornus007/piko/commit/d5136e4e14586bc7e10c644e61a21e1df8025b9a))
+* **Twitter:** Add bookmark folder sorting, popup menus, and drawer/navbar shortcuts for NewX ([42afaa8](https://github.com/Capricornus007/piko/commit/42afaa8e0d84a7945cee206471c4e655a897bae2))
+* **Twitter:** Add client-side bookmark folders for NewX ([67408b6](https://github.com/Capricornus007/piko/commit/67408b602134fe7baa633baada302190285fde80))
+* **Twitter:** Add Hide profile Grok button patch for NewX ([#2543](https://github.com/Capricornus007/piko/issues/2543)) ([b6977f4](https://github.com/Capricornus007/piko/commit/b6977f4bc27a1904f39c210b85d3bf4a5ce379be))
+* **Twitter:** Add Hide Videos for you patch for NewX ([f8822b3](https://github.com/Capricornus007/piko/commit/f8822b3eba19ea540f7914ccf6c24048fa40a4c1))
+* **Twitter:** Add Native text selection menu patch for NewX ([#2505](https://github.com/Capricornus007/piko/issues/2505)) ([664b3b9](https://github.com/Capricornus007/piko/commit/664b3b94501f8f757a2ec60a487f55b9a6a5ca19))
+* **Twitter:** Add NewX 12.47 and 12.48.1 to compatibility list ([7f48a95](https://github.com/Capricornus007/piko/commit/7f48a956cf3f3a85df2b7cad322d77c7c2f40272))
+* **Twitter:** Add NewX support for X 12.53.0 ([#2600](https://github.com/Capricornus007/piko/issues/2600)) ([fe53540](https://github.com/Capricornus007/piko/commit/fe53540ee56a5f76c28baad412491d67de555042))
+* **Twitter:** Add timeline post previews and full media viewer for NewX bookmark folders ([1675337](https://github.com/Capricornus007/piko/commit/16753375f39644df3fc69d7744a9a304a4c7e56d))
+* **Twitter:** Move sheet UI to shared crimera library and rework client-side bookmark folders ([bdb1561](https://github.com/Capricornus007/piko/commit/bdb15612f2b0885e47a6b61e317bc85e48bf7fad))
+* **Twitter:** Redirect NewX gallery viewer Save button downloads ([fee93e9](https://github.com/Capricornus007/piko/commit/fee93e96cc17a1a93bcbd083e3102ca72108b1ab))
 
 ### 🚀 Updated App Support
 
-* **Instagram:** Add support for 456.0.0.53.78 ([9ae877b](https://github.com/Capricornus007/piko/commit/9ae877b3e3acad985c79f5936419b58e689b4e49))
+* **Instagram:** Add support for 458.0.0.58.163 ([3be580e](https://github.com/Capricornus007/piko/commit/3be580e8d1f0fa1dab3d5d4b25d80031f08e049a))
 
 ### 🔧 Improvements
 
-* **Instagram:** Clarify the Reels playback position setting ([7266e0e](https://github.com/Capricornus007/piko/commit/7266e0e3595e789c71b880865720ff8d22b037ee))
-* **Instagram:** Clear recommended flag overrides when resetting settings ([ba0f232](https://github.com/Capricornus007/piko/commit/ba0f23297426b476b85fb8d495828e47ae23be73))
-* **Instagram:** Hide redundant photo downloads and empty resolution menus ([c9acf02](https://github.com/Capricornus007/piko/commit/c9acf0218834e42ac9c31e0a21157d846606fdab))
-* **Instagram:** Ignore download button long presses when direct download is disabled ([aae5f3e](https://github.com/Capricornus007/piko/commit/aae5f3e0a098540537bc7b3710cdcf2084d2b7bf))
-* **Instagram:** Let users choose where to hide like, share, and repost buttons ([fa7f369](https://github.com/Capricornus007/piko/commit/fa7f369014eb4febad0cc02cb8a3d549c7af9ee5))
-* **Instagram:** Limit flag search to the category list and preserve scroll position on refresh ([043bac8](https://github.com/Capricornus007/piko/commit/043bac83f24664278b194aa2e9c418b70367e486))
-* **Instagram:** Open hidden chats from settings and simplify hooks ([61b3bd2](https://github.com/Capricornus007/piko/commit/61b3bd28633c744ae797e7e0d1245ebf85508ca3))
-* **Instagram:** Organize and localize recommended flags ([560db89](https://github.com/Capricornus007/piko/commit/560db897c5fd25acc2b536fb8f6025bc94929bb0))
-* **Instagram:** Organize settings categories and update their icons ([88dfba2](https://github.com/Capricornus007/piko/commit/88dfba281e76ad33b6c2b3050f6bd96a4397b9d7))
-* **Instagram:** Prefer higher download quality for equal request counts ([1e15187](https://github.com/Capricornus007/piko/commit/1e15187a12eafb9427b82f73935bd5218de7f8ba))
-* **Instagram:** Replace the Distraction free category icon ([235df43](https://github.com/Capricornus007/piko/commit/235df435236560dc10d774a12ad5705454ae782a))
-* **Instagram:** Show current story settings and validate icon size ([7dfb7fc](https://github.com/Capricornus007/piko/commit/7dfb7fc2c15d5108c386480db7ce2b4f842ea6bb))
-* **Instagram:** Stop auto-scrolling at the oldest chat message ([87af43c](https://github.com/Capricornus007/piko/commit/87af43c4aacba3f61eb3218501c93b0ed2734fe1))
+* **Instagram:** Add icons to the Stories menu and unify the More options icon ([9fbb65f](https://github.com/Capricornus007/piko/commit/9fbb65fef005dd8f2fe3ee7a29783135d1495c23))
+* **Instagram:** Ask for confirmation before deleting fonts ([3d3e9a9](https://github.com/Capricornus007/piko/commit/3d3e9a9112734b2a6d0965471ecc6e9c12e40a89))
+* **Instagram:** Clarify when the floating tab bar is unavailable ([6a96dde](https://github.com/Capricornus007/piko/commit/6a96dde70d6fbfe1534bae5b3d52d496470d1f1b))
+* **Instagram:** Consolidate settings for suggested accounts and toolbar buttons ([c797750](https://github.com/Capricornus007/piko/commit/c797750ac51ef44d770b07d19e5df4c34a6eb87c))
+* **Instagram:** Generate recommended flag catalogs for each supported version ([7cf9037](https://github.com/Capricornus007/piko/commit/7cf9037cf11257e39b5bea3fb21f88eb2ac04cda))
+* **Instagram:** Move media link copying and external viewing to More options ([a3b0a8b](https://github.com/Capricornus007/piko/commit/a3b0a8bb75f6fce8472949aa4c0d065991e01b40))
+* **Instagram:** Pause Reels and Stories while download options are open ([02fa073](https://github.com/Capricornus007/piko/commit/02fa073af8a05aa8e24182c71d144b2e909ceee6))
+* **Instagram:** Pause Reels while More options and download dialogs are open ([e4cece5](https://github.com/Capricornus007/piko/commit/e4cece5cad679ff4d46316780677156a200ddf44))
+* **Instagram:** Prefer higher-quality photos and videos when downloading ([3210304](https://github.com/Capricornus007/piko/commit/3210304ad9ade7b934e81254d1e57d64e4e11b5a))
+* **Instagram:** Register download button long presses only for direct downloads ([affd488](https://github.com/Capricornus007/piko/commit/affd4887268bed81dbf424cdd61ff8f231bfceb2))
+* **Instagram:** Reorganize recommended flag categories ([325b2c9](https://github.com/Capricornus007/piko/commit/325b2c964c1de97b98ad299e4a046ff37cfb7aa7))
+* **Instagram:** Respect Android's default image and video viewers ([293b4d4](https://github.com/Capricornus007/piko/commit/293b4d4ea6eddd766b16016012c9bb9a71b2603f))
+* **Instagram:** Respect the default player for deleted voice messages ([64176c9](https://github.com/Capricornus007/piko/commit/64176c988af79532d18fb32e4bc9505d8a37a6b2))
+* **Instagram:** Shorten the Copy media comment description ([2b610ab](https://github.com/Capricornus007/piko/commit/2b610ab37fdcb58ef442c3f3206665dd97bebf10))
+* **Instagram:** Treat DM reactions as replies when marking chats as read ([9824507](https://github.com/Capricornus007/piko/commit/98245073f88c26c46dde4e63bab45a9b9f1088ea))
+* **patches:** Speed up patch loading and matching with Morphe Patcher 2.9.1 ([0691cb8](https://github.com/Capricornus007/piko/commit/0691cb880fea8eda7e4f23952c43620727dd0142))
 
-## [3.12.28](https://github.com/Capricornus007/piko/compare/v3.12.27...v3.12.28) (2026-12-01)
-
-### 🐛 Bug Fixes
-
-* **twitter:** shareMenu 真修 — 改注入新版 URT post options ([02ad2b9](https://github.com/Capricornus007/piko/commit/02ad2b9419fd558904ca1181763bcecd6dc7b23d))
-
-## [3.12.27](https://github.com/Capricornus007/piko/compare/v3.12.26...v3.12.27) (2026-12-01)
+## [3.13.0](https://github.com/crimera/piko/compare/v3.12.0...v3.13.0) (2026-12-24)
 
 ### 🐛 Bug Fixes
 
-* **twitter:** search_dialog 的 @string/search_menu_title 改字面值 ([6791cf5](https://github.com/Capricornus007/piko/commit/6791cf57ce3063c0d5d085ace88a11da0694aa53))
-
-## [3.12.26](https://github.com/Capricornus007/piko/compare/v3.12.25...v3.12.26) (2026-12-01)
-
-### 🐛 Bug Fixes
-
-* **twitter:** 移除 item_row/search_item_row 的 ?attr/coreColorPrimaryText ([f080d48](https://github.com/Capricornus007/piko/commit/f080d48b1055edb26632953df5839a141f52aad6))
-
-## [3.12.25](https://github.com/Capricornus007/piko/compare/v3.12.24...v3.12.25) (2026-12-01)
-
-### 🐛 Bug Fixes
-
-* **twitter:** 移除 item_row/search_item_row 的 AppCompat style 引用 ([23eaa1d](https://github.com/Capricornus007/piko/commit/23eaa1dd1738be9868b8f89de90b6d7d47f48265))
-
-## [3.12.24](https://github.com/Capricornus007/piko/compare/v3.12.23...v3.12.24) (2026-12-01)
-
-### 🐛 Bug Fixes
-
-* **twitter:** 移除 feature_flags_view.xml 不存在的 @style/FabStyle ([cf23b9f](https://github.com/Capricornus007/piko/commit/cf23b9f2be0c7dafc2083507c72814dffa9bffed))
-
-## [3.12.23](https://github.com/Capricornus007/piko/compare/v3.12.22...v3.12.23) (2026-11-30)
-
-### 🐛 Bug Fixes
-
-* **twitter:** ActionEnumsFingerprint x5→y5（第七輪） ([8acbb99](https://github.com/Capricornus007/piko/commit/8acbb99fc5476415bcdfc6acf28341350a56ef03))
-
-## [3.12.22](https://github.com/Capricornus007/piko/compare/v3.12.21...v3.12.22) (2026-11-30)
-
-### 🐛 Bug Fixes
-
-* **twitter:** share menu hook 在 12.48 安全 no-op（第六輪） ([164de7e](https://github.com/Capricornus007/piko/commit/164de7e602ab1250bfa4dfd9a8b2cf1b15356bd8))
-
-## [3.12.21](https://github.com/Capricornus007/piko/compare/v3.12.20...v3.12.21) (2026-11-30)
-
-### 🐛 Bug Fixes
-
-* **twitter:** TwitterUser toString 指紋更新到 12.48（第五輪） ([90ad67d](https://github.com/Capricornus007/piko/commit/90ad67d95d37a5c019a7036a7d9bc80b963e69af))
-
-## [3.12.20](https://github.com/Capricornus007/piko/compare/v3.12.19...v3.12.20) (2026-11-30)
-
-### 🐛 Bug Fixes
-
-* **twitter:** ExtMedia resolution 指紋加容錯 fallback（X 12.48 第四輪） ([6c3bfd0](https://github.com/Capricornus007/piko/commit/6c3bfd094fff69fa0ca5f43b6bf4cf4b4d46a1b2))
-
-## [3.12.19](https://github.com/Capricornus007/piko/compare/v3.12.18...v3.12.19) (2026-11-30)
-
-### 🐛 Bug Fixes
-
-* **twitter:** HidePromotedTrend 指紋搬到 gm1.c（X 12.48） ([ed9573c](https://github.com/Capricornus007/piko/commit/ed9573cb8494d31a52378e45236a2595861a6b54))
-* **twitter:** 修 ImmersiveBottomSheet 與 ExtMedia（X 12.48 第三輪） ([4cdcbbb](https://github.com/Capricornus007/piko/commit/4cdcbbb1db74f29fec66c2fa847df8139fc74502))
-
-## [3.12.18](https://github.com/Capricornus007/piko/compare/v3.12.17...v3.12.18) (2026-11-30)
-
-### 🐛 Bug Fixes
-
-* **twitter:** 修 4 個連帶失配指紋（X 12.48 R8 名稱重用） ([c1680aa](https://github.com/Capricornus007/piko/commit/c1680aace534ba7753375e4504e73abb1f4150e0))
-* **twitter:** 修 TimelineHook 與 TimelineTabs（X 12.48 最後 2 個失敗指紋） ([d3fc41e](https://github.com/Capricornus007/piko/commit/d3fc41ee5da85efbe6719def9681f786c55c63c3))
-
-## [3.12.17](https://github.com/Capricornus007/piko/compare/v3.12.16...v3.12.17) (2026-11-30)
-
-### 🐛 Bug Fixes
-
-* **twitter:** 修 9 個指紋以對齊 X 12.48.0-beta.01 的 R8 重排 ([3141db1](https://github.com/Capricornus007/piko/commit/3141db19d72924b3f2f0a2103e9c02a21e981858))
-* **twitter:** 修 TimelineTabs 指紋與 extension（X 12.48） ([e1328da](https://github.com/Capricornus007/piko/commit/e1328da1fb1aada708b3deea0710f8af769fe772))
-
-## [3.12.16](https://github.com/Capricornus007/piko/compare/v3.12.15...v3.12.16) (2026-11-30)
-
-### 🐛 Bug Fixes
-
-* **twitter:** 移除 12.48 已無引用的 PaletteStandard style 注入 ([be9c60d](https://github.com/Capricornus007/piko/commit/be9c60db788c772aeb33409d9e72fb9e19f80972))
-
-## [3.12.15](https://github.com/Capricornus007/piko/compare/v3.12.14...v3.12.15) (2026-11-30)
-
-### 🐛 Bug Fixes
-
-* **twitter:** 移除 12.48 已不存在的 HorizonColorPaletteLight parent ([7257730](https://github.com/Capricornus007/piko/commit/7257730d46518c42548aafae68955cb61b8bd1d9))
-
-## [3.12.14](https://github.com/Capricornus007/piko/compare/v3.12.13...v3.12.14) (2026-11-30)
-
-### 🐛 Bug Fixes
-
-* **twitter:** 12.48.0-beta.01 deeplink smali 與 dynamic color framework 解析 ([02de60c](https://github.com/Capricornus007/piko/commit/02de60c1d11b6fba86b45b3a3384e817a463cc34))
-
-## [3.12.13](https://github.com/Capricornus007/piko/compare/v3.12.12...v3.12.13) (2026-11-29)
-
-### 🐛 Bug Fixes
-
-* **x46:** ExtMediaEntityPatch 指紋失效改容錯 + extension 用已知欄位 e fallback ([4c3b3f6](https://github.com/Capricornus007/piko/commit/4c3b3f692a6122252aedde8279fcd07fc0c1ae61))
-
-## [3.12.12](https://github.com/Capricornus007/piko/compare/v3.12.11...v3.12.12) (2026-11-29)
-
-### 🐛 Bug Fixes
-
-* **x46:** DynamicColor 改吃 X 自帶 dark_primary，修 framework 缺 primary30 連坐 ([ae5c210](https://github.com/Capricornus007/piko/commit/ae5c2106e85ac12f8bc44144ecae4edd4b769093))
-
-## [3.12.11](https://github.com/Capricornus007/piko/compare/v3.12.10...v3.12.11) (2026-11-27)
-
-### 🐛 Bug Fixes
-
-* **x46:** 修 morphe twitter 剩餘兩失敗點——note tweet 內文合併進 getText、array 補 4 個真失效 string ([ecf5937](https://github.com/Capricornus007/piko/commit/ecf593756b1eb072e9d02292b3f09225a169b371))
-
-## [3.12.10](https://github.com/Capricornus007/piko/compare/v3.12.9...v3.12.10) (2026-11-27)
-
-### 🐛 Bug Fixes
-
-* **x46:** 修 twitter 剩餘兩個失敗點——media accessor 改 immutable/c、array 失效 string 補基礎 locale ([4eb2ab7](https://github.com/Capricornus007/piko/commit/4eb2ab74ee725b2155cc04837ad7dbd327bb51b6))
-
-## [3.12.9](https://github.com/Capricornus007/piko/compare/v3.12.8...v3.12.9) (2026-11-27)
-
-### 🐛 Bug Fixes
-
-* **x46:** TweetEntity 改 boxed-Long getter 修 NoSuchElement；arrays.xml 非法反斜線改 &apos; 修資源重建 ([9b7e7f7](https://github.com/Capricornus007/piko/commit/9b7e7f74870c9f63f31bb243aa7e5d4740487ece))
-
-## [3.12.8](https://github.com/Capricornus007/piko/compare/v3.12.7...v3.12.8) (2026-11-27)
-
-### 🐛 Bug Fixes
-
-* **x46:** 補完剩餘四個 patch——HideFAB 改 Compose FAB 錨點、Download 移除已物理刪除的 mediaoptionssheet、DisableAutoScroll 改 cold-start/resume 雙 hook、TweetEntity/TweetInfo 改 u0 語言欄位反射 ([f35352d](https://github.com/Capricornus007/piko/commit/f35352db3692865547da2e820ac26edcc30e6163))
-
-## [3.12.7](https://github.com/Capricornus007/piko/compare/v3.12.6...v3.12.7) (2026-11-27)
-
-### 🐛 Bug Fixes
-
-* **x46:** ShowSensitiveMedia 改鎖 MediaVisibilityResults(h) 建構子欄位寫入 ([31aa6e9](https://github.com/Capricornus007/piko/commit/31aa6e94adb51f5a03d7ca8830ec822b3db0c8ee))
-
-## [3.12.6](https://github.com/Capricornus007/piko/compare/v3.12.5...v3.12.6) (2026-11-27)
-
-### 🐛 Bug Fixes
-
-* **x46:** TweetEntity getText 改走 u0(CanonicalPost) 直接 getter ([f099a0e](https://github.com/Capricornus007/piko/commit/f099a0ed6c5c9f109278f84cdf01731830c0c34c))
-
-## [3.12.5](https://github.com/Capricornus007/piko/compare/v3.12.4...v3.12.5) (2026-11-27)
-
-### 🐛 Bug Fixes
-
-* **x46:** HandleModernShareSheetLinks 改走混淆後 r1 post 物件 (移除失配的 ContextualPost field 鏈) ([0b09593](https://github.com/Capricornus007/piko/commit/0b09593d7a412ba730b7469c031ee7c311b2e58c))
-
-## [3.12.4](https://github.com/Capricornus007/piko/compare/v3.12.3...v3.12.4) (2026-11-27)
-
-### 🐛 Bug Fixes
-
-* **x46:** BringBackTwitter 資源錨點 Theme.LaunchScreen→Theme.X.SplashScreen（12.46.1 已更名） ([29ea346](https://github.com/Capricornus007/piko/commit/29ea346f8b500e4ba28f5617635f418dad2e8ab7))
-* **x46:** HandleModernShareSheetLinks 鎖定 sharesheet/l class（12.46.1 兩字串拆到不同 method） ([da99e5d](https://github.com/Capricornus007/piko/commit/da99e5d29bb439faffb9b9674267186aca1e51e1))
-
-## [3.12.3](https://github.com/Capricornus007/piko/compare/v3.12.2...v3.12.3) (2026-11-27)
-
-### 🐛 Bug Fixes
-
-* **x46:** EnableForcePip 從失配改為 UI 閘門換錨（PiP 未被移除） ([a732389](https://github.com/Capricornus007/piko/commit/a732389608fda8bbdcf387471ad3838f7e147589)), references [#0](https://github.com/Capricornus007/piko/issues/0)
-* **x46:** HideLiveThreads 從 no-op 恢復——Fleets 改名 Fleetline/Spaces bar 換錨 ([ae2b68c](https://github.com/Capricornus007/piko/commit/ae2b68c76818dac609041ca030913e90a0466a90))
-
-## [3.12.2](https://github.com/Capricornus007/piko/compare/v3.12.1...v3.12.2) (2026-11-26)
-
-### 🐛 Bug Fixes
-
-* **x46:** TweetNames 實體模型重構——作者方法上移到 ni 的兩段式反射（最後一塊） ([08c800f](https://github.com/Capricornus007/piko/commit/08c800f5476aea36ebbb1b35d8eac188d6018a3b))
-
-## [3.12.1](https://github.com/Capricornus007/piko/compare/v3.12.0...v3.12.1) (2026-11-26)
-
-### 🐛 Bug Fixes
-
-* **x46:** Explore tabs 深度重寫——URP 新錨 + extension 多欄位映射 ([c8ab66a](https://github.com/Capricornus007/piko/commit/c8ab66a72e1b5c0189b471a0cd27627b5206907c))
-* **x46:** Inline action bar 深度重寫——Compose 新錨 + extension enum 映射 ([e78e2dd](https://github.com/Capricornus007/piko/commit/e78e2dd65c9c6c3d84971761e0f968d46e8a538d))
-* **x46:** Timeline tabs 深度重寫——sealed class tab type 映射（最後一個 tabs） ([ec5d7e8](https://github.com/Capricornus007/piko/commit/ec5d7e8e8e6aa0b366e0f22c49991f2325d5958e))
-
-## [3.12.0](https://github.com/Capricornus007/piko/compare/v3.11.16...v3.12.0) (2026-11-26)
-
-### 🐛 Bug Fixes
-
-* **x46:** Custom download folder 換錨新下載器 g.b()（dex/jadx/disas2 三方實錘） ([1be858e](https://github.com/Capricornus007/piko/commit/1be858e790bedfbec2c438b797242c5e282fb500))
-* **x46:** Download patch 重寫 premium 閘門 + GIF 補齊（entity-link 採礦落地） ([561930c](https://github.com/Capricornus007/piko/commit/561930cdd606715201a4f5156714fa5ae577a6c5))
-* **x46:** DownloadPatch 補回 OpcodesFilter/registersUsed import（修 [#40](https://github.com/Capricornus007/piko/issues/40) 編譯） ([10c5e0a](https://github.com/Capricornus007/piko/commit/10c5e0a4eb750f504b7530c499532b743030d7da))
-* **x46:** sidebar 糾錯 + HideRecommendedUsers 換錨（customize 採礦落地） ([77b819e](https://github.com/Capricornus007/piko/commit/77b819ecf7b88bf4f48c6159f69f283883c2e7cb))
+* **Instagram:** Download carousel photos at higher resolution ([3859a7d](https://github.com/crimera/piko/commit/3859a7d16202f7204f2b270923f708cb73258aaa))
+* **Instagram:** Hide suggested accounts between stories ([c9fc1df](https://github.com/crimera/piko/commit/c9fc1dff83cea8474f097f128467aaabedf8cbdd))
+* **Instagram:** Keep Reels above the tab bar with a custom startup tab ([#2622](https://github.com/crimera/piko/issues/2622)) ([66deb62](https://github.com/crimera/piko/commit/66deb6231a88b4ad6dd2b4c603437fe94b0e39c9))
+* **Instagram:** Keep using a cached video after Instagram signs its link again ([#2628](https://github.com/crimera/piko/issues/2628)) ([c3e6ebe](https://github.com/crimera/piko/commit/c3e6ebe45c1a91be13ca732978db610e5444b555))
+* **Instagram:** make buttons follow active Material You colors ([#2603](https://github.com/crimera/piko/issues/2603)) ([5c5c6c2](https://github.com/crimera/piko/commit/5c5c6c29553476880676f5d09cf8b425db5975da))
+* **Instagram:** Preserve custom app icon edge colors during launcher animations ([216f3ed](https://github.com/crimera/piko/commit/216f3ed555fe6bdd76b09d9479b90251deb18649))
+* **Instagram:** Prevent captions from opening comments when disabled ([0d56ba5](https://github.com/crimera/piko/commit/0d56ba54702390e0614b3fbb9cf018a28bfaa871))
+* **Instagram:** Respect the default viewer for saved Instants ([#2618](https://github.com/crimera/piko/issues/2618)) ([ba4a328](https://github.com/crimera/piko/commit/ba4a328672f378dd41391bcfa1ba28d82b8b7718)), closes [#2284](https://github.com/crimera/piko/issues/2284)
+* **Instagram:** Save Focus Lock changes before restarting ([5fe52c6](https://github.com/crimera/piko/commit/5fe52c698d537327e5928a0fd7abe513a2b8a020))
+* **Instagram:** Save media while the download folder is still loading ([9bda6e5](https://github.com/crimera/piko/commit/9bda6e5611005d11018992c710261de0cde59a2a))
+* **Instagram:** Scroll smoothly to the oldest chat message ([7df0d58](https://github.com/crimera/piko/commit/7df0d589b668944babd406e02c16c42d55951f1a))
+* **Instagram:** Show the splash screen immediately when opening from the app icon ([#2624](https://github.com/crimera/piko/issues/2624)) ([b053c5e](https://github.com/crimera/piko/commit/b053c5ebaf74fb224efea4c140989f008ad4788f))
+* **Instagram:** Skip app icon changes when launcher aliases are missing ([2280761](https://github.com/crimera/piko/commit/22807615776c8e93b4a602272e2e38b8d1ee169a))
+* **Instagram:** Skip tutorial samples when saving Instants ([8a03901](https://github.com/crimera/piko/commit/8a03901bc5f2c432f1e8a7fdd7e37d7c64a20c8c))
+* **Twitter:** Harden NewX download, refresh, reply sorting, and post options patches for 12.49.0 ([5abcf40](https://github.com/crimera/piko/commit/5abcf4098d4168df119856ea4f5928e242dd1c65))
+* **Twitter:** Harden NewX timeline tabs and unlock downloads for 12.50.0-prod.01 ([d0c16c9](https://github.com/crimera/piko/commit/d0c16c9e750d7644a4463a074e4942d29b33bb51))
+* **Twitter:** Hook NewX feature switch peek accessors ([e30aec5](https://github.com/crimera/piko/commit/e30aec5761b628ba496cc97cfab93dc28cfc04d7))
+* **Twitter:** Prefer $default repository seed over Relevance cache check in DefaultReplySortingPatch ([1830e90](https://github.com/crimera/piko/commit/1830e9023937d23d87c2f7f8ee4d7ec7dbdaeb8c))
+* **Twitter:** Support 12.49.0 in RestoreTimelinePositionPatch without native TimelineResumePosition ([e6c2260](https://github.com/crimera/piko/commit/e6c2260ebad630e99d18f2aedf172aa2a46b1394))
 
 ### ✨ New Features
 
-* **x46:** Log server response 走方案 A——hook Apollo okio BufferedSource ([d79f445](https://github.com/Capricornus007/piko/commit/d79f445d9d4234ce560f9cdb6bc90603f06bfc4a))
+* **Instagram:** Add a Saved button to the Home action bar ([#2611](https://github.com/crimera/piko/issues/2611)) ([9dc8fa1](https://github.com/crimera/piko/commit/9dc8fa1141c42c2179551d4e16cd6958e7a8d804))
+* **Instagram:** Add a Saved button to the Inbox action bar ([cc15e1d](https://github.com/crimera/piko/commit/cc15e1daa0c80b369d65b3ca65a09f80da3fc1c3))
+* **Instagram:** Add Copy media comment patch ([#2501](https://github.com/crimera/piko/issues/2501)) ([e0489d7](https://github.com/crimera/piko/commit/e0489d7e18b9e6542e6054b68af20afe1785a04c))
+* **Instagram:** Add Disable feed auto-refresh patch ([8a21c3c](https://github.com/crimera/piko/commit/8a21c3c6eea7a5e0c8f7eac30151379b9c5870bd))
+* **Instagram:** Add Hide follow button patch ([b959094](https://github.com/crimera/piko/commit/b95909422f1eb6d3d45b3e18483ce521efc6f170))
+* **Instagram:** Add Open Reels on Following patch ([2755d97](https://github.com/crimera/piko/commit/2755d9747546c9fc244b5ed5d9c99e3abc580585))
+* **Instagram:** Add options to copy usernames and full names from Stories ([2ac2e99](https://github.com/crimera/piko/commit/2ac2e9936773377792d9fdea13c663b3273d1db7))
+* **Instagram:** Add recommended flags ([d945e51](https://github.com/crimera/piko/commit/d945e5179f476d2743c987641c029ba9118634e4))
+* **Instagram:** Add Saved shortcut to the navigation bar ([#2524](https://github.com/crimera/piko/issues/2524)) ([ce88017](https://github.com/crimera/piko/commit/ce880176faba73b1b643e3942db7d6aa8d40aa63))
+* **Instagram:** Custom Material You seed color ([#2503](https://github.com/crimera/piko/issues/2503)) ([381d7ca](https://github.com/crimera/piko/commit/381d7ca82d5c15b0b43677ee4346912ccb3f6df7))
+* **Instagram:** Integrate DM and story receipts after interactions into anonymous viewing patches ([6b58f26](https://github.com/crimera/piko/commit/6b58f26f989d6f3e03fc959636662bec885a2697))
+* **Instagram:** make splash screen follow active appearance settings ([#2584](https://github.com/crimera/piko/issues/2584)) ([d5136e4](https://github.com/crimera/piko/commit/d5136e4e14586bc7e10c644e61a21e1df8025b9a))
+* **Twitter:** Add Hide profile Grok button patch for NewX ([#2543](https://github.com/crimera/piko/issues/2543)) ([b6977f4](https://github.com/crimera/piko/commit/b6977f4bc27a1904f39c210b85d3bf4a5ce379be))
+* **Twitter:** Add Native text selection menu patch for NewX ([#2505](https://github.com/crimera/piko/issues/2505)) ([664b3b9](https://github.com/crimera/piko/commit/664b3b94501f8f757a2ec60a487f55b9a6a5ca19))
+* **Twitter:** Add NewX support for X 12.53.0 ([#2600](https://github.com/crimera/piko/issues/2600)) ([fe53540](https://github.com/crimera/piko/commit/fe53540ee56a5f76c28baad412491d67de555042))
+* **Twitter:** Redirect NewX gallery viewer Save button downloads ([fee93e9](https://github.com/crimera/piko/commit/fee93e96cc17a1a93bcbd083e3102ca72108b1ab))
 
-## [3.11.16](https://github.com/Capricornus007/piko/compare/v3.11.15...v3.11.16) (2026-11-26)
+### 🚀 Updated App Support
 
-### 🐛 Bug Fixes
+* **Instagram:** Add support for 458.0.0.58.163 ([3be580e](https://github.com/crimera/piko/commit/3be580e8d1f0fa1dab3d5d4b25d80031f08e049a))
 
-* **x46:** HideAds findFreeRegister 補第二參數（修 CI 編譯 [#36](https://github.com/Capricornus007/piko/issues/36)） ([dfe4625](https://github.com/Capricornus007/piko/commit/dfe46256684487e2b8e57ddef856b9c570ef2360))
-* **x46:** HidePromotedTrend 換錨 Apollo ll1.c()（jadx+dex 實錘，高信心） ([b5a606e](https://github.com/Capricornus007/piko/commit/b5a606e6653e501554863de28d4924e565b74024))
+### 🔧 Improvements
 
-## [3.11.15](https://github.com/Capricornus007/piko/compare/v3.11.14...v3.11.15) (2026-11-26)
+* **Instagram:** Add icons to the Stories menu and unify the More options icon ([9fbb65f](https://github.com/crimera/piko/commit/9fbb65fef005dd8f2fe3ee7a29783135d1495c23))
+* **Instagram:** Generate recommended flag catalogs for each supported version ([7cf9037](https://github.com/crimera/piko/commit/7cf9037cf11257e39b5bea3fb21f88eb2ac04cda))
+* **Instagram:** Move media link copying and external viewing to More options ([a3b0a8b](https://github.com/crimera/piko/commit/a3b0a8bb75f6fce8472949aa4c0d065991e01b40))
+* **Instagram:** Pause Reels and Stories while download options are open ([02fa073](https://github.com/crimera/piko/commit/02fa073af8a05aa8e24182c71d144b2e909ceee6))
+* **Instagram:** Pause Reels while More options and download dialogs are open ([e4cece5](https://github.com/crimera/piko/commit/e4cece5cad679ff4d46316780677156a200ddf44))
+* **Instagram:** Prefer higher-quality photos and videos when downloading ([3210304](https://github.com/crimera/piko/commit/3210304ad9ade7b934e81254d1e57d64e4e11b5a))
+* **Instagram:** Respect Android's default image and video viewers ([293b4d4](https://github.com/crimera/piko/commit/293b4d4ea6eddd766b16016012c9bb9a71b2603f))
+* **Instagram:** Respect the default player for deleted voice messages ([64176c9](https://github.com/crimera/piko/commit/64176c988af79532d18fb32e4bc9505d8a37a6b2))
+* **Instagram:** Shorten the Copy media comment description ([2b610ab](https://github.com/crimera/piko/commit/2b610ab37fdcb58ef442c3f3206665dd97bebf10))
+* **Instagram:** Treat DM reactions as replies when marking chats as read ([9824507](https://github.com/crimera/piko/commit/98245073f88c26c46dde4e63bab45a9b9f1088ea))
+* **patches:** Speed up patch loading and matching with Morphe Patcher 2.9.1 ([0691cb8](https://github.com/crimera/piko/commit/0691cb880fea8eda7e4f23952c43620727dd0142))
 
-### 🐛 Bug Fixes
-
-* **x46:** timeline 三補丁換錨（jadx 反彙編實錘） ([45a4528](https://github.com/Capricornus007/piko/commit/45a4528056f10eb3a3e1f775a32672c8106de096))
-
-## [3.11.14](https://github.com/Capricornus007/piko/compare/v3.11.13...v3.11.14) (2026-11-26)
-
-### 🐛 Bug Fixes
-
-* **x46:** BringBackTwitter/DynamicColor 資源缺失改優雅跳過，修 X 12.46.1 補丁連坐 ([7d22753](https://github.com/Capricornus007/piko/commit/7d2275379e4f5b4b604138e9c29140e28e4c70d5)), references [#58](https://github.com/Capricornus007/piko/issues/58)
-
-## [3.11.13](https://github.com/Capricornus007/piko/compare/v3.11.12...v3.11.13) (2026-11-26)
-
-### 🐛 Bug Fixes
-
-* **release:** backmerge 改 merge 策略，修 Release [#32](https://github.com/Capricornus007/piko/issues/32) dev 同步 non-fast-forward ([2fe7ea0](https://github.com/Capricornus007/piko/commit/2fe7ea074e3740d0cc24ba5239f39f1bb0716ff9))
-
-## [3.11.12](https://github.com/Capricornus007/piko/compare/v3.11.11...v3.11.12) (2026-11-26)
-
-### 🐛 Bug Fixes
-
-* **release:** npx 失敗時仍打印 semantic-release 日誌（[#31](https://github.com/Capricornus007/piko/issues/31) 吞錯回歸） ([753100f](https://github.com/Capricornus007/piko/commit/753100fd17e3943a1dd153793909b08fee99f921))
-
-## [3.11.11](https://github.com/Capricornus007/piko/compare/v3.11.10...v3.11.11) (2026-11-26)
-
-### 🐛 Bug Fixes
-
-* **release:** Attest 只在真正發版且有 .mpp 產物時執行 ([a304e07](https://github.com/Capricornus007/piko/commit/a304e078f253e7af89320e71d1e1d7186440ded0)), references [26-#30](https://github.com/26-/issues/30) [#26-28](https://github.com/Capricornus007/piko/issues/26-28) [#29-30](https://github.com/Capricornus007/piko/issues/29-30)
-
-## [3.11.10](https://github.com/Capricornus007/piko/compare/v3.11.9...v3.11.10) (2026-11-26)
+## [3.13.0-dev.5](https://github.com/crimera/piko/compare/v3.13.0-dev.4...v3.13.0-dev.5) (2026-12-23)
 
 ### 🐛 Bug Fixes
 
-* HideNavBarBadges 改錨 Compose TabData 構造子（m1(String,int,boolean) p2=badgeCount） ([862f92a](https://github.com/Capricornus007/piko/commit/862f92af2a077181e106144ab3bde66a478fe489))
+* **Instagram:** Keep Reels above the tab bar with a custom startup tab ([#2622](https://github.com/crimera/piko/issues/2622)) ([66deb62](https://github.com/crimera/piko/commit/66deb6231a88b4ad6dd2b4c603437fe94b0e39c9))
+* **Instagram:** Keep using a cached video after Instagram signs its link again ([#2628](https://github.com/crimera/piko/issues/2628)) ([c3e6ebe](https://github.com/crimera/piko/commit/c3e6ebe45c1a91be13ca732978db610e5444b555))
+* **Instagram:** Scroll smoothly to the oldest chat message ([7df0d58](https://github.com/crimera/piko/commit/7df0d589b668944babd406e02c16c42d55951f1a))
+* **Instagram:** Show the splash screen immediately when opening from the app icon ([#2624](https://github.com/crimera/piko/issues/2624)) ([b053c5e](https://github.com/crimera/piko/commit/b053c5ebaf74fb224efea4c140989f008ad4788f))
 
-## [3.11.9](https://github.com/Capricornus007/piko/compare/v3.11.8...v3.11.9) (2026-11-26)
+### 🔧 Improvements
 
-### 🐛 Bug Fixes
+* **Instagram:** Add icons to the Stories menu and unify the More options icon ([9fbb65f](https://github.com/crimera/piko/commit/9fbb65fef005dd8f2fe3ee7a29783135d1495c23))
 
-* RemovePremiumUpsell 改由 FeatureFlag 全局覆寫（dex 錨點已消失） ([8045f4d](https://github.com/Capricornus007/piko/commit/8045f4d8f29a183101ecfb4c0e25db1550ca94a4))
-* ShowChangelogs / ActionEnums 改錨 12.46.1-prod 新模型 ([a80b9cd](https://github.com/Capricornus007/piko/commit/a80b9cdd6950a23093df29c66a72af55c9d24d3e))
-
-## [3.11.8](https://github.com/Capricornus007/piko/compare/v3.11.7...v3.11.8) (2026-11-26)
-
-### 🐛 Bug Fixes
-
-* FeatureFlag 改錨 FeatureSwitchesRepositoryImpl.getBoolean；profile_details.xml 容錯 ([10dc4c7](https://github.com/Capricornus007/piko/commit/10dc4c752a79c68f56be4a7a0012c07511d6c908)), references [#53](https://github.com/Capricornus007/piko/issues/53)
-
-## [3.11.7](https://github.com/Capricornus007/piko/compare/v3.11.6...v3.11.7) (2026-11-26)
+## [3.13.0-dev.4](https://github.com/crimera/piko/compare/v3.13.0-dev.3...v3.13.0-dev.4) (2026-12-22)
 
 ### 🐛 Bug Fixes
 
-* settings 適配單一 Activity 架構——擴展自帶設定宿主 Activity ([c63fd7c](https://github.com/Capricornus007/piko/commit/c63fd7cd4d26baa8abbd7843317afddd29429e4c)), references [#52](https://github.com/Capricornus007/piko/issues/52)
+* **Instagram:** make buttons follow active Material You colors ([#2603](https://github.com/crimera/piko/issues/2603)) ([5c5c6c2](https://github.com/crimera/piko/commit/5c5c6c29553476880676f5d09cf8b425db5975da))
+* **Instagram:** Respect the default viewer for saved Instants ([#2618](https://github.com/crimera/piko/issues/2618)) ([ba4a328](https://github.com/crimera/piko/commit/ba4a328672f378dd41391bcfa1ba28d82b8b7718)), closes [#2284](https://github.com/crimera/piko/issues/2284)
 
-## [3.11.6](https://github.com/Capricornus007/piko/compare/v3.11.5...v3.11.6) (2026-11-26)
+### ✨ New Features
 
-### 🐛 Bug Fixes
+* **Instagram:** Add a Saved button to the Home action bar ([#2611](https://github.com/crimera/piko/issues/2611)) ([9dc8fa1](https://github.com/crimera/piko/commit/9dc8fa1141c42c2179551d4e16cd6958e7a8d804))
+* **Instagram:** Add a Saved button to the Inbox action bar ([cc15e1d](https://github.com/crimera/piko/commit/cc15e1daa0c80b369d65b3ca65a09f80da3fc1c3))
+* **Instagram:** Add Disable feed auto-refresh patch ([8a21c3c](https://github.com/crimera/piko/commit/8a21c3c6eea7a5e0c8f7eac30151379b9c5870bd))
+* **Instagram:** Add Hide follow button patch ([b959094](https://github.com/crimera/piko/commit/b95909422f1eb6d3d45b3e18483ce521efc6f170))
+* **Instagram:** Add Open Reels on Following patch ([2755d97](https://github.com/crimera/piko/commit/2755d9747546c9fc244b5ed5d9c99e3abc580585))
+* **Instagram:** Add options to copy usernames and full names from Stories ([2ac2e99](https://github.com/crimera/piko/commit/2ac2e9936773377792d9fdea13c663b3273d1db7))
+* **Instagram:** Add recommended flags ([d945e51](https://github.com/crimera/piko/commit/d945e5179f476d2743c987641c029ba9118634e4))
+* **Instagram:** Integrate DM and story receipts after interactions into anonymous viewing patches ([6b58f26](https://github.com/crimera/piko/commit/6b58f26f989d6f3e03fc959636662bec885a2697))
 
-* SettingsPatch 移除 redirectBMTab 依賴（morphe [#50](https://github.com/Capricornus007/piko/issues/50) 實錘 70 patch 連坐） ([5bd6733](https://github.com/Capricornus007/piko/commit/5bd67331b5274826f0c0ab58b87e456c885d5e3e))
+### 🔧 Improvements
 
-## [3.11.5](https://github.com/Capricornus007/piko/compare/v3.11.4...v3.11.5) (2026-11-26)
+* **Instagram:** Generate recommended flag catalogs for each supported version ([7cf9037](https://github.com/crimera/piko/commit/7cf9037cf11257e39b5bea3fb21f88eb2ac04cda))
+* **Instagram:** Move media link copying and external viewing to More options ([a3b0a8b](https://github.com/crimera/piko/commit/a3b0a8bb75f6fce8472949aa4c0d065991e01b40))
+* **Instagram:** Pause Reels and Stories while download options are open ([02fa073](https://github.com/crimera/piko/commit/02fa073af8a05aa8e24182c71d144b2e909ceee6))
+* **Instagram:** Pause Reels while More options and download dialogs are open ([e4cece5](https://github.com/crimera/piko/commit/e4cece5cad679ff4d46316780677156a200ddf44))
+* **Instagram:** Respect Android's default image and video viewers ([293b4d4](https://github.com/crimera/piko/commit/293b4d4ea6eddd766b16016012c9bb9a71b2603f))
+* **Instagram:** Respect the default player for deleted voice messages ([64176c9](https://github.com/crimera/piko/commit/64176c988af79532d18fb32e4bc9505d8a37a6b2))
+* **Instagram:** Treat DM reactions as replies when marking chats as read ([9824507](https://github.com/crimera/piko/commit/98245073f88c26c46dde4e63bab45a9b9f1088ea))
+* **patches:** Speed up patch loading and matching with Morphe Patcher 2.9.1 ([0691cb8](https://github.com/crimera/piko/commit/0691cb880fea8eda7e4f23952c43620727dd0142))
 
-### 🐛 Bug Fixes
-
-* TimelineEntryHookPatch 補 getInstruction 擴展 import ([ae6884a](https://github.com/Capricornus007/piko/commit/ae6884a1cc20deb5d2acd03b4fe31ea621edeaea))
-* 最後 4 個 fingerprint 失配（morphe [#48](https://github.com/Capricornus007/piko/issues/48) 實測） ([f205cb1](https://github.com/Capricornus007/piko/commit/f205cb13ee9b5a46e7893a8656c196b3f096853b))
-
-## [3.11.4](https://github.com/Capricornus007/piko/compare/v3.11.3...v3.11.4) (2026-11-25)
-
-### 🐛 Bug Fixes
-
-* settings 容錯改 catch Throwable（document() 拋的是裸 FileNotFoundException） ([5a6a53d](https://github.com/Capricornus007/piko/commit/5a6a53d3126139445a3ecb1f15cf5f282297e8e2)), references [#46](https://github.com/Capricornus007/piko/issues/46) [#44](https://github.com/Capricornus007/piko/issues/44)
-
-## [3.11.3](https://github.com/Capricornus007/piko/compare/v3.11.2...v3.11.3) (2026-11-25)
-
-### 🐛 Bug Fixes
-
-* **release:** checkout 改完整歷史（fetch-depth: 0） ([0d932dc](https://github.com/Capricornus007/piko/commit/0d932dc55f8e3b238f4650004372e09c4a1ca263))
-* settings 容錯改 catch PatchException（document() 會把 IOException 包成 PatchException） ([d2a8d9d](https://github.com/Capricornus007/piko/commit/d2a8d9d0f484b781f5e4deac0a35c9f80222330f)), references [#44](https://github.com/Capricornus007/piko/issues/44)
-
-## [3.11.2](https://github.com/Capricornus007/piko/compare/v3.11.1...v3.11.2) (2026-11-25)
+## [3.13.0-dev.3](https://github.com/crimera/piko/compare/v3.13.0-dev.2...v3.13.0-dev.3) (2026-12-19)
 
 ### 🐛 Bug Fixes
 
-* navbar getFreeRegisterProvider 呼叫簽名修正 ([f0c1c5c](https://github.com/Capricornus007/piko/commit/f0c1c5c3923555ddbca91dafdeded269232754a3))
-* navbar/profiletabs 編譯錯誤修復（112 個 Kotlin 錯誤） ([bba9308](https://github.com/Capricornus007/piko/commit/bba93080082766f90199c67e09b2e31db3053299))
-* **release:** force conventional-changelog-writer@9 via npm overrides ([2c717d0](https://github.com/Capricornus007/piko/commit/2c717d0a2c8544f0ab232f672a348a5a79ce66b3))
-* **release:** 棄用 semantic-release-action，直接 npx 原地跑 ([c925930](https://github.com/Capricornus007/piko/commit/c9259303dc8dba69ad453919fcc9bb9a6a6984ee))
-* ship Twitter 12.46.1-prod adaptation (fingerprints, settings entry, resource tolerance) ([315685f](https://github.com/Capricornus007/piko/commit/315685fdd8bcc38ad56fb939792f6868a74f833c)), references [40/#42](https://github.com/Capricornus007/piko/issues/42)
+* **Instagram:** Download carousel photos at higher resolution ([3859a7d](https://github.com/crimera/piko/commit/3859a7d16202f7204f2b270923f708cb73258aaa))
+* **Instagram:** Hide suggested accounts between stories ([c9fc1df](https://github.com/crimera/piko/commit/c9fc1dff83cea8474f097f128467aaabedf8cbdd))
+* **Instagram:** Preserve custom app icon edge colors during launcher animations ([216f3ed](https://github.com/crimera/piko/commit/216f3ed555fe6bdd76b09d9479b90251deb18649))
+
+### ✨ New Features
+
+* **Instagram:** make splash screen follow active appearance settings ([#2584](https://github.com/crimera/piko/issues/2584)) ([d5136e4](https://github.com/crimera/piko/commit/d5136e4e14586bc7e10c644e61a21e1df8025b9a))
+* **Twitter:** Add NewX support for X 12.53.0 ([#2600](https://github.com/crimera/piko/issues/2600)) ([fe53540](https://github.com/crimera/piko/commit/fe53540ee56a5f76c28baad412491d67de555042))
+* **Twitter:** Redirect NewX gallery viewer Save button downloads ([fee93e9](https://github.com/crimera/piko/commit/fee93e96cc17a1a93bcbd083e3102ca72108b1ab))
+
+### 🔧 Improvements
+
+* **Instagram:** Prefer higher-quality photos and videos when downloading ([3210304](https://github.com/crimera/piko/commit/3210304ad9ade7b934e81254d1e57d64e4e11b5a))
+
+## [3.13.0-dev.2](https://github.com/crimera/piko/compare/v3.13.0-dev.1...v3.13.0-dev.2) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Prevent captions from opening comments when disabled ([0d56ba5](https://github.com/crimera/piko/commit/0d56ba54702390e0614b3fbb9cf018a28bfaa871))
+* **Instagram:** Save Focus Lock changes before restarting ([5fe52c6](https://github.com/crimera/piko/commit/5fe52c698d537327e5928a0fd7abe513a2b8a020))
+* **Instagram:** Save media while the download folder is still loading ([9bda6e5](https://github.com/crimera/piko/commit/9bda6e5611005d11018992c710261de0cde59a2a))
+* **Instagram:** Skip app icon changes when launcher aliases are missing ([2280761](https://github.com/crimera/piko/commit/22807615776c8e93b4a602272e2e38b8d1ee169a))
+
+### ✨ New Features
+
+* **Instagram:** Add Copy media comment patch ([#2501](https://github.com/crimera/piko/issues/2501)) ([e0489d7](https://github.com/crimera/piko/commit/e0489d7e18b9e6542e6054b68af20afe1785a04c))
+* **Instagram:** Add Saved shortcut to the navigation bar ([#2524](https://github.com/crimera/piko/issues/2524)) ([ce88017](https://github.com/crimera/piko/commit/ce880176faba73b1b643e3942db7d6aa8d40aa63))
+* **Instagram:** Custom Material You seed color ([#2503](https://github.com/crimera/piko/issues/2503)) ([381d7ca](https://github.com/crimera/piko/commit/381d7ca82d5c15b0b43677ee4346912ccb3f6df7))
+
+### 🚀 Updated App Support
+
+* **Instagram:** Add support for 458.0.0.58.163 ([3be580e](https://github.com/crimera/piko/commit/3be580e8d1f0fa1dab3d5d4b25d80031f08e049a))
+
+### 🔧 Improvements
+
+* **Instagram:** Shorten the Copy media comment description ([2b610ab](https://github.com/crimera/piko/commit/2b610ab37fdcb58ef442c3f3206665dd97bebf10))
+
+## [3.13.0-dev.1](https://github.com/crimera/piko/compare/v3.12.0...v3.13.0-dev.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** Harden NewX download, refresh, reply sorting, and post options patches for 12.49.0 ([5abcf40](https://github.com/crimera/piko/commit/5abcf4098d4168df119856ea4f5928e242dd1c65))
+* **Twitter:** Harden NewX timeline tabs and unlock downloads for 12.50.0-prod.01 ([d0c16c9](https://github.com/crimera/piko/commit/d0c16c9e750d7644a4463a074e4942d29b33bb51))
+* **Twitter:** Hook NewX feature switch peek accessors ([e30aec5](https://github.com/crimera/piko/commit/e30aec5761b628ba496cc97cfab93dc28cfc04d7))
+* **Twitter:** Prefer $default repository seed over Relevance cache check in DefaultReplySortingPatch ([1830e90](https://github.com/crimera/piko/commit/1830e9023937d23d87c2f7f8ee4d7ec7dbdaeb8c))
+* **Twitter:** Support 12.49.0 in RestoreTimelinePositionPatch without native TimelineResumePosition ([e6c2260](https://github.com/crimera/piko/commit/e6c2260ebad630e99d18f2aedf172aa2a46b1394))
+
+### ✨ New Features
+
+* **Twitter:** Add Hide profile Grok button patch for NewX ([#2543](https://github.com/crimera/piko/issues/2543)) ([b6977f4](https://github.com/crimera/piko/commit/b6977f4bc27a1904f39c210b85d3bf4a5ce379be))
+* **Twitter:** Add Native text selection menu patch for NewX ([#2505](https://github.com/crimera/piko/issues/2505)) ([664b3b9](https://github.com/crimera/piko/commit/664b3b94501f8f757a2ec60a487f55b9a6a5ca19))
+
+## [3.12.0](https://github.com/crimera/piko/compare/v3.11.1...v3.12.0) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* Declare NewX compatibility for "Disable Play Store updates" patch ([1feef65](https://github.com/crimera/piko/commit/1feef65e2e69ac9f331c09aacf3c263cbd3ce9bb))
+* **Disable Play Store updates:** Show original version code in crash logs ([4dc764c](https://github.com/crimera/piko/commit/4dc764cc3068683acd6d27cfec4b84ba50e1c1c7))
+* Ignore touches on a bottom sheet while it closes ([#2331](https://github.com/crimera/piko/issues/2331)) ([c918af4](https://github.com/crimera/piko/commit/c918af4ed81f762ee24ec7799385ced7aaf97eb2))
+* **Instagram:** Account for static shortcuts when publishing DM share targets ([3f4a9ad](https://github.com/crimera/piko/commit/3f4a9adce3fd45a4dbf2d89193c046e1c0a334d4))
+* **Instagram:** Align patch dependencies and restore standalone DM features ([2966372](https://github.com/crimera/piko/commit/29663729bc0605cbcc567c1dfdd16bbea36517ad))
+* **Instagram:** Hide inline download button on own stories ([394149b](https://github.com/crimera/piko/commit/394149bec1934356f8da0619aa701d254c021926))
+* **Instagram:** Hide suggested accounts in notifications ([738e4c9](https://github.com/crimera/piko/commit/738e4c9148ee4f4d14b98f4c2ce1fae1e4b38f1e))
+* **Instagram:** Hide the floating stories tray in the home feed ([67d40a2](https://github.com/crimera/piko/commit/67d40a2feeebcd0a3ea5445487def62817f543fb))
+* **Instagram:** Hide the notes tray across inbox layouts ([c9ecc15](https://github.com/crimera/piko/commit/c9ecc15404778d052871de21b452a8ae3f094b03))
+* **Instagram:** Keep deleted messages visible during the back transition ([d1cf592](https://github.com/crimera/piko/commit/d1cf59239e76b0d3ab5e6db6a954616b8d1edbb6))
+* **Instagram:** Pair custom font allocations with their constructors ([4773967](https://github.com/crimera/piko/commit/4773967d8bc05b5b5a0251657e8e3914f4f45ef7))
+* **Instagram:** Prefer the highest download quality and reuse cached alternatives ([21550c1](https://github.com/crimera/piko/commit/21550c1fd87bb552a655d1b0f22ba70b9275a87e))
+* **Instagram:** Preserve emoji widths with custom fonts ([a937ff7](https://github.com/crimera/piko/commit/a937ff7a04fd574d6608e0e2fd26dc3555702b07))
+* **Instagram:** Prevent back gestures from selecting a settings row ([24ccfa3](https://github.com/crimera/piko/commit/24ccfa33067e081b40d8ac2c379a497f30fbae0b))
+* **Instagram:** Recognize word boundaries in mixed-script settings searches ([7526295](https://github.com/crimera/piko/commit/7526295d9592289cd6101f845093acf23558c629))
+* **Instagram:** Remove the gap left by the hidden story like button ([ad266f0](https://github.com/crimera/piko/commit/ad266f03c41446c7bda0db3595dbfdd8b9e14042))
+* **Instagram:** Restore previews in the download selection sheet ([4365fd6](https://github.com/crimera/piko/commit/4365fd6cf48a7edc830ea4cbaf2a3c86c78ca322))
+* **Instagram:** Restore standalone onboarding permission prompt blocking ([ea36a69](https://github.com/crimera/piko/commit/ea36a6989723d38a5021ad9eba51469877ee897d))
+* **Instagram:** Save audio as .m4a and report failed post and DM downloads ([#2332](https://github.com/crimera/piko/issues/2332)) ([1072b57](https://github.com/crimera/piko/commit/1072b573bf0a3404c0ba0400b15dbeb928de492a))
+* **Instagram:** Save whole images instead of truncated ones ([#2294](https://github.com/crimera/piko/issues/2294)) ([09cc0a5](https://github.com/crimera/piko/commit/09cc0a5629d9b89fbe72168ffd1fd7430b38b296))
+* **Instagram:** Show settings and menu actions only when their features are available ([81b06b9](https://github.com/crimera/piko/commit/81b06b9d4d53df276d995367ba91899f3cced9cf))
+* **Instagram:** Stop downloads losing completion notifications and same-name items ([#2330](https://github.com/crimera/piko/issues/2330)) ([1086e10](https://github.com/crimera/piko/commit/1086e108cda17a49676012dd12bf49dd761da527))
+* **Instagram:** Validate story item limits and preserve text settings on save failure ([c80cb42](https://github.com/crimera/piko/commit/c80cb428a0587f2038dcd1c760e90ebc73507b56))
+* **Twitter:** "Custom sharing domain" for old X fails ([ddb8d86](https://github.com/crimera/piko/commit/ddb8d8684325d15923b14374ed96c02bb3e186d3))
+* **Twitter:** Add `Spoof client version` patch to fix XChat "Update Required" ([#2302](https://github.com/crimera/piko/issues/2302)) ([8d265d8](https://github.com/crimera/piko/commit/8d265d819240f0ec48ab52c06dbc17d479f10f1b))
+* **Twitter:** Append Piko Settings row instead of replacing Additional resources in NewX ([72c6555](https://github.com/crimera/piko/commit/72c6555db7d37ff786248dac357669683f717d65))
+* **Twitter:** Distinguish the inline download layout from shared event emitters ([7cf6b31](https://github.com/crimera/piko/commit/7cf6b31abf9721cff78f84b5c1270a58eb57119c))
+* **Twitter:** Download every image from reposts with the inline download button ([e1d3157](https://github.com/crimera/piko/commit/e1d315719c37392648b6ccf681df83f0efdaad95))
+* **Twitter:** Enable legacy patches by default again ([962967c](https://github.com/crimera/piko/commit/962967c0140284a136c2344a4c431c48246ae048))
+* **Twitter:** Fail closed when a NewX drawer icon-mapper list lacks a proven anchor row ([178a5f6](https://github.com/crimera/piko/commit/178a5f6f215560503ecef9d301153287f66c82f1))
+* **Twitter:** Follow delegated NewX post menu icon and click rendering ([96dc8f4](https://github.com/crimera/piko/commit/96dc8f400b1eba469150e2057f4ef35fdda9ac2a))
+* **Twitter:** Follow the native Photos gallery navigation call ([0497a70](https://github.com/crimera/piko/commit/0497a705fcb4753405edcd0ad6c11e0e8916a07c))
+* **Twitter:** Gate NewX bookmark folders drawer shortcut on Profile item ([03956f8](https://github.com/crimera/piko/commit/03956f86bb61899f6cfb5eec783f68df7dc21d23))
+* **Twitter:** Harden NewX patches for 12.48 bytecode and model changes ([e5f7a1d](https://github.com/crimera/piko/commit/e5f7a1db854f60cb8e844b6c95dcf292271eac64))
+* **Twitter:** Hide iconless Grok rows in customized drawer ([a4ecf18](https://github.com/crimera/piko/commit/a4ecf18d59cfabf7af8c6a4c6232c1926511606d))
+* **Twitter:** Keep timeline refresh guards after removal of the home Back handler ([2ea758b](https://github.com/crimera/piko/commit/2ea758ba5f76b6d48a5fd0f168e855b3b62a6451))
+* **Twitter:** Match outlined item-event consumers in NewX profile photos gallery ([6b54be9](https://github.com/crimera/piko/commit/6b54be9187d4217b35032b4d6060417133071a59))
+* **Twitter:** Open Piko Settings when tapped from NewX Settings Search ([5d4f053](https://github.com/crimera/piko/commit/5d4f053ed6a811abad84ce97c81388fb076b6434))
+* **Twitter:** Patch PostDetail reply sorting seeds and harden 12.45.1 resolvers ([3964f71](https://github.com/crimera/piko/commit/3964f71a93c6116fcb44765cd8115f3f30fedf4c))
+* **Twitter:** Remember reply sorting from the typed selection handler ([f372070](https://github.com/crimera/piko/commit/f372070c0309b1c1ef79f8d1399b4da4aa49b592))
+* **Twitter:** Resolve direct NewX navigation bar content ([ba95273](https://github.com/crimera/piko/commit/ba952735e04590324b8126fd92e23e7cf1a84757))
+* **Twitter:** Resolve NewX media menu titles and list types ([65619b8](https://github.com/crimera/piko/commit/65619b8537e15c69d4daedb0846b51fc8f98a6f8))
+* **Twitter:** Resolve NewX palette, like and tab tint changes ([7b21a09](https://github.com/crimera/piko/commit/7b21a09bd337f1605988ce1536d51d97e3185fcc))
+* **Twitter:** Resolve offline downloads after the rollout switch was removed ([1a277e6](https://github.com/crimera/piko/commit/1a277e683e4fbcb631bf29b403ad5d486a89e477))
+* **Twitter:** Resolve Spaces bar with multiple action callbacks ([a407a76](https://github.com/crimera/piko/commit/a407a762c128fd1e931d17b530e36e903bb2d072))
+* **Twitter:** Resolve the For You refresh controller from live page state ([2238670](https://github.com/crimera/piko/commit/22386702ce2d2c10b5318fe5d5868147ee4784dc))
+* **Twitter:** Restore Piko settings after the drawer Settings row on 12.45.1 ([9ee46c6](https://github.com/crimera/piko/commit/9ee46c651918f6f7dbd10963886c7558d4bc4444))
+* **Twitter:** Support item-based NewX drawer navigation ([562f272](https://github.com/crimera/piko/commit/562f2722e81e5d02a258ae38386d97d9c8f16c07))
+* **Twitter:** Unwrap timeline modules and use own media list in NewX profile photos gallery ([11e2eb8](https://github.com/crimera/piko/commit/11e2eb80f82a73e72ca29a2dc6eb06d4a92ab189))
+
+### ✨ New Features
+
+* **Instagram:** Add "Custom emoji font" patch ([#2288](https://github.com/crimera/piko/issues/2288)) ([21244bc](https://github.com/crimera/piko/commit/21244bcc26e96d6dca3c904526cd21a8e37ff3ed))
+* **Instagram:** Add Change app icon patch ([61b95e4](https://github.com/crimera/piko/commit/61b95e4d67f5854db5dd93705e76afa737db3810))
+* **Instagram:** Add Disable swipe-up quick reactions patch ([17d2639](https://github.com/crimera/piko/commit/17d26393b3b745b1f28aa9a60563c344c558dfa4))
+* **Instagram:** Add Following and Favorites as startup tabs ([71d0b57](https://github.com/crimera/piko/commit/71d0b57791ff9efef12c6188397d3b3edc72cbf9))
+* **Instagram:** Add Hide Reels comment bar patch ([cab504a](https://github.com/crimera/piko/commit/cab504a3ec73712125e3f5948d57275a05d3bf3e))
+* **Instagram:** Add options for already downloaded media ([13d6ccb](https://github.com/crimera/piko/commit/13d6ccbfd5ab4bad7ef8c4f476f713cf01aef1d8))
+* **Instagram:** Add original signers patch ([2cac26d](https://github.com/crimera/piko/commit/2cac26d4bc1f01c80f94ab1b3b3ac51b929413a5))
+* **Instagram:** Add Pause Reels watch history patch ([1f86a86](https://github.com/crimera/piko/commit/1f86a86714deb32a472ae3f0e52340decc2924eb))
+* **Instagram:** Add post details and download dates to filename templates ([3e98cba](https://github.com/crimera/piko/commit/3e98cbad5fefdd7e633cf0074841b9fd65fdd8fa))
+* **Instagram:** Add recommended flags ([2fd1712](https://github.com/crimera/piko/commit/2fd17123d9436f8f2cba4f0735d42f84b83d794c))
+* **Instagram:** Add recommended flags ([e4321e9](https://github.com/crimera/piko/commit/e4321e901bc2c490e171fbfecdec5fcf528de69a))
+* **Instagram:** Add recommended flags ([e98aa0f](https://github.com/crimera/piko/commit/e98aa0f38bd285ac3bbc259dcc6fe6621c4fd26a))
+* **Instagram:** Add recommended flags ([f724a1e](https://github.com/crimera/piko/commit/f724a1e490ccbecd2243929c7c63fd881f88de1d))
+* **Instagram:** Add recommended flags ([adb0809](https://github.com/crimera/piko/commit/adb0809482f6ec658990bae5471a878f0bbfd74a))
+* **Instagram:** Add recommended flags ([79f805e](https://github.com/crimera/piko/commit/79f805e4c029dcc8e94920329341be35d25f1bfb))
+* **Instagram:** Add recommended flags ([bae3106](https://github.com/crimera/piko/commit/bae310628d486075ccec55bd8c8f71111b5f5264))
+* **Instagram:** Add recommended flags ([c611886](https://github.com/crimera/piko/commit/c61188663e3d9d7982f35c3a4a488bcd67a9c17a))
+* **Instagram:** Add recommended flags ([673dac8](https://github.com/crimera/piko/commit/673dac8744bf59ead7aef84a6478ac4c61e1d41a))
+* **Instagram:** Add recommended flags ([38e0976](https://github.com/crimera/piko/commit/38e0976ddf9d60e97a2343382e69b58d9970eee2))
+* **Instagram:** Add recommended HDR flags and filter out flags unavailable in 456 ([b665326](https://github.com/crimera/piko/commit/b6653262a19538ff3568df39e9052a13f0cc1348))
+* **Instagram:** Allow screenshots in Instants ([e314af2](https://github.com/crimera/piko/commit/e314af27510ea8cbd4312dd417a77ddbe7eaaceb))
+* **Instagram:** Extend inbox lock to deleted message history ([b68439b](https://github.com/crimera/piko/commit/b68439b4c57711efcc44eef2a7d24b1cb76f2334))
+* **Instagram:** Include recommended flags in settings backups ([32f49e1](https://github.com/crimera/piko/commit/32f49e117e5c57507cbd622288b604ee1f901a34))
+* **Instagram:** Send GIFs from the keyboard's GIF picker in DMs ([#2303](https://github.com/crimera/piko/issues/2303)) ([a0d905e](https://github.com/crimera/piko/commit/a0d905e013b30dcbd9146c3f6c056b0ca6e1cf4d))
+* **Twitter:** Add `Fix 20 photos support` patch for old X ([a0110b2](https://github.com/crimera/piko/commit/a0110b2c618c0f0d3916e2392158de267f6084db))
+* **Twitter:** Add bookmark folder sorting, popup menus, and drawer/navbar shortcuts for NewX ([42afaa8](https://github.com/crimera/piko/commit/42afaa8e0d84a7945cee206471c4e655a897bae2))
+* **Twitter:** Add client-side bookmark folders for NewX ([67408b6](https://github.com/crimera/piko/commit/67408b602134fe7baa633baada302190285fde80))
+* **Twitter:** Add grid view toggle to NewX inline download picker ([8c88f53](https://github.com/crimera/piko/commit/8c88f5355da9926d457b677fc5fdfe484a1c248a))
+* **Twitter:** Add Hide Videos for you patch for NewX ([f8822b3](https://github.com/crimera/piko/commit/f8822b3eba19ea540f7914ccf6c24048fa40a4c1))
+* **Twitter:** Add NewX 12.47 and 12.48.1 to compatibility list ([7f48a95](https://github.com/crimera/piko/commit/7f48a956cf3f3a85df2b7cad322d77c7c2f40272))
+* **Twitter:** Add panorama strip layout and default NewX picker to staggered ([cf7b200](https://github.com/crimera/piko/commit/cf7b20018b32158fc34508813a567c67daeb226e))
+* **Twitter:** Add staggered layout and grid columns to NewX download picker ([e9028e7](https://github.com/crimera/piko/commit/e9028e772b06d567b2698057acae1d4c4910c424))
+* **Twitter:** Add support for newer twitter versions ([7cd08a3](https://github.com/crimera/piko/commit/7cd08a3709022f815343c68afdec9cf19237b967))
+* **Twitter:** Add support for X 12.44.0 and 12.45.1 ([7ca4eb5](https://github.com/crimera/piko/commit/7ca4eb5907036acf3e2a7dc722f1143daba4b3f8))
+* **Twitter:** Add support for X 12.46.1 and migrate NewX UI patches to string-anchored gates ([95445e6](https://github.com/crimera/piko/commit/95445e6ba8a86852617f2fb64c62370dbf441323))
+* **Twitter:** Add timeline post previews and full media viewer for NewX bookmark folders ([1675337](https://github.com/crimera/piko/commit/16753375f39644df3fc69d7744a9a304a4c7e56d))
+* **Twitter:** Group patches into NewX patches and Old patches ([5422737](https://github.com/crimera/piko/commit/5422737fd6aed96a21bb73fcdece9990ca113a35))
+* **Twitter:** Move sheet UI to shared crimera library and rework client-side bookmark folders ([bdb1561](https://github.com/crimera/piko/commit/bdb15612f2b0885e47a6b61e317bc85e48bf7fad))
+* **Twitter:** Show a clear error message when attempting to apply old patches to NewX ([07709b2](https://github.com/crimera/piko/commit/07709b248bc6d2f461b70b9595a18b519624be98))
+
+### 🚀 Updated App Support
+
+* **Instagram:** Add support for 456.0.0.53.78 ([9ae877b](https://github.com/crimera/piko/commit/9ae877b3e3acad985c79f5936419b58e689b4e49))
+
+### 🔧 Improvements
+
+* **Instagram:** Ask for confirmation before deleting fonts ([3d3e9a9](https://github.com/crimera/piko/commit/3d3e9a9112734b2a6d0965471ecc6e9c12e40a89))
+* **Instagram:** Clarify the Reels playback position setting ([7266e0e](https://github.com/crimera/piko/commit/7266e0e3595e789c71b880865720ff8d22b037ee))
+* **Instagram:** Clarify when the floating tab bar is unavailable ([6a96dde](https://github.com/crimera/piko/commit/6a96dde70d6fbfe1534bae5b3d52d496470d1f1b))
+* **Instagram:** Clear recommended flag overrides when resetting settings ([ba0f232](https://github.com/crimera/piko/commit/ba0f23297426b476b85fb8d495828e47ae23be73))
+* **Instagram:** Consolidate settings for suggested accounts and toolbar buttons ([c797750](https://github.com/crimera/piko/commit/c797750ac51ef44d770b07d19e5df4c34a6eb87c))
+* **Instagram:** Hide redundant photo downloads and empty resolution menus ([c9acf02](https://github.com/crimera/piko/commit/c9acf0218834e42ac9c31e0a21157d846606fdab))
+* **Instagram:** Ignore download button long presses when direct download is disabled ([aae5f3e](https://github.com/crimera/piko/commit/aae5f3e0a098540537bc7b3710cdcf2084d2b7bf))
+* **Instagram:** Let users choose where to hide like, share, and repost buttons ([fa7f369](https://github.com/crimera/piko/commit/fa7f369014eb4febad0cc02cb8a3d549c7af9ee5))
+* **Instagram:** Limit flag search to the category list and preserve scroll position on refresh ([043bac8](https://github.com/crimera/piko/commit/043bac83f24664278b194aa2e9c418b70367e486))
+* **Instagram:** Open hidden chats from settings and simplify hooks ([61b3bd2](https://github.com/crimera/piko/commit/61b3bd28633c744ae797e7e0d1245ebf85508ca3))
+* **Instagram:** Organize and localize recommended flags ([560db89](https://github.com/crimera/piko/commit/560db897c5fd25acc2b536fb8f6025bc94929bb0))
+* **Instagram:** Organize settings categories and update their icons ([88dfba2](https://github.com/crimera/piko/commit/88dfba281e76ad33b6c2b3050f6bd96a4397b9d7))
+* **Instagram:** Prefer higher download quality for equal request counts ([1e15187](https://github.com/crimera/piko/commit/1e15187a12eafb9427b82f73935bd5218de7f8ba))
+* **Instagram:** Register download button long presses only for direct downloads ([affd488](https://github.com/crimera/piko/commit/affd4887268bed81dbf424cdd61ff8f231bfceb2))
+* **Instagram:** Reorganize recommended flag categories ([325b2c9](https://github.com/crimera/piko/commit/325b2c964c1de97b98ad299e4a046ff37cfb7aa7))
+* **Instagram:** Replace the Distraction free category icon ([235df43](https://github.com/crimera/piko/commit/235df435236560dc10d774a12ad5705454ae782a))
+* **Instagram:** Show current story settings and validate icon size ([7dfb7fc](https://github.com/crimera/piko/commit/7dfb7fc2c15d5108c386480db7ce2b4f842ea6bb))
+* **Instagram:** Stop auto-scrolling at the oldest chat message ([87af43c](https://github.com/crimera/piko/commit/87af43c4aacba3f61eb3218501c93b0ed2734fe1))
+
+## [3.12.0-dev.9](https://github.com/crimera/piko/compare/v3.12.0-dev.8...v3.12.0-dev.9) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** Gate NewX bookmark folders drawer shortcut on Profile item ([03956f8](https://github.com/crimera/piko/commit/03956f86bb61899f6cfb5eec783f68df7dc21d23))
+* **Twitter:** Harden NewX patches for 12.48 bytecode and model changes ([e5f7a1d](https://github.com/crimera/piko/commit/e5f7a1db854f60cb8e844b6c95dcf292271eac64))
+* **Twitter:** Match outlined item-event consumers in NewX profile photos gallery ([6b54be9](https://github.com/crimera/piko/commit/6b54be9187d4217b35032b4d6060417133071a59))
+
+### ✨ New Features
+
+* **Twitter:** Add bookmark folder sorting, popup menus, and drawer/navbar shortcuts for NewX ([42afaa8](https://github.com/crimera/piko/commit/42afaa8e0d84a7945cee206471c4e655a897bae2))
+* **Twitter:** Add client-side bookmark folders for NewX ([67408b6](https://github.com/crimera/piko/commit/67408b602134fe7baa633baada302190285fde80))
+* **Twitter:** Add Hide Videos for you patch for NewX ([f8822b3](https://github.com/crimera/piko/commit/f8822b3eba19ea540f7914ccf6c24048fa40a4c1))
+* **Twitter:** Add NewX 12.47 and 12.48.1 to compatibility list ([7f48a95](https://github.com/crimera/piko/commit/7f48a956cf3f3a85df2b7cad322d77c7c2f40272))
+* **Twitter:** Add timeline post previews and full media viewer for NewX bookmark folders ([1675337](https://github.com/crimera/piko/commit/16753375f39644df3fc69d7744a9a304a4c7e56d))
+* **Twitter:** Move sheet UI to shared crimera library and rework client-side bookmark folders ([bdb1561](https://github.com/crimera/piko/commit/bdb15612f2b0885e47a6b61e317bc85e48bf7fad))
+
+## [3.12.0-dev.8](https://github.com/crimera/piko/compare/v3.12.0-dev.7...v3.12.0-dev.8) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Hide suggested accounts in notifications ([738e4c9](https://github.com/crimera/piko/commit/738e4c9148ee4f4d14b98f4c2ce1fae1e4b38f1e))
+* **Instagram:** Recognize word boundaries in mixed-script settings searches ([7526295](https://github.com/crimera/piko/commit/7526295d9592289cd6101f845093acf23558c629))
+* **Instagram:** Remove the gap left by the hidden story like button ([ad266f0](https://github.com/crimera/piko/commit/ad266f03c41446c7bda0db3595dbfdd8b9e14042))
+
+### ✨ New Features
+
+* **Instagram:** Add Change app icon patch ([61b95e4](https://github.com/crimera/piko/commit/61b95e4d67f5854db5dd93705e76afa737db3810))
+* **Instagram:** Add Disable swipe-up quick reactions patch ([17d2639](https://github.com/crimera/piko/commit/17d26393b3b745b1f28aa9a60563c344c558dfa4))
+* **Instagram:** Add Following and Favorites as startup tabs ([71d0b57](https://github.com/crimera/piko/commit/71d0b57791ff9efef12c6188397d3b3edc72cbf9))
+* **Instagram:** Add Hide Reels comment bar patch ([cab504a](https://github.com/crimera/piko/commit/cab504a3ec73712125e3f5948d57275a05d3bf3e))
+* **Instagram:** Add post details and download dates to filename templates ([3e98cba](https://github.com/crimera/piko/commit/3e98cbad5fefdd7e633cf0074841b9fd65fdd8fa))
+* **Instagram:** Add recommended flags ([2fd1712](https://github.com/crimera/piko/commit/2fd17123d9436f8f2cba4f0735d42f84b83d794c))
+* **Instagram:** Add recommended flags ([e4321e9](https://github.com/crimera/piko/commit/e4321e901bc2c490e171fbfecdec5fcf528de69a))
+* **Instagram:** Add recommended flags ([e98aa0f](https://github.com/crimera/piko/commit/e98aa0f38bd285ac3bbc259dcc6fe6621c4fd26a))
+* **Instagram:** Add recommended flags ([f724a1e](https://github.com/crimera/piko/commit/f724a1e490ccbecd2243929c7c63fd881f88de1d))
+* **Instagram:** Add recommended flags ([adb0809](https://github.com/crimera/piko/commit/adb0809482f6ec658990bae5471a878f0bbfd74a))
+* **Instagram:** Add recommended flags ([79f805e](https://github.com/crimera/piko/commit/79f805e4c029dcc8e94920329341be35d25f1bfb))
+* **Instagram:** Add recommended flags ([bae3106](https://github.com/crimera/piko/commit/bae310628d486075ccec55bd8c8f71111b5f5264))
+* **Instagram:** Add recommended flags ([c611886](https://github.com/crimera/piko/commit/c61188663e3d9d7982f35c3a4a488bcd67a9c17a))
+* **Instagram:** Add recommended flags ([673dac8](https://github.com/crimera/piko/commit/673dac8744bf59ead7aef84a6478ac4c61e1d41a))
+* **Instagram:** Add recommended HDR flags and filter out flags unavailable in 456 ([b665326](https://github.com/crimera/piko/commit/b6653262a19538ff3568df39e9052a13f0cc1348))
+* **Instagram:** Include recommended flags in settings backups ([32f49e1](https://github.com/crimera/piko/commit/32f49e117e5c57507cbd622288b604ee1f901a34))
+
+### 🔧 Improvements
+
+* **Instagram:** Ask for confirmation before deleting fonts ([3d3e9a9](https://github.com/crimera/piko/commit/3d3e9a9112734b2a6d0965471ecc6e9c12e40a89))
+* **Instagram:** Clarify when the floating tab bar is unavailable ([6a96dde](https://github.com/crimera/piko/commit/6a96dde70d6fbfe1534bae5b3d52d496470d1f1b))
+* **Instagram:** Clear recommended flag overrides when resetting settings ([ba0f232](https://github.com/crimera/piko/commit/ba0f23297426b476b85fb8d495828e47ae23be73))
+* **Instagram:** Consolidate settings for suggested accounts and toolbar buttons ([c797750](https://github.com/crimera/piko/commit/c797750ac51ef44d770b07d19e5df4c34a6eb87c))
+* **Instagram:** Ignore download button long presses when direct download is disabled ([aae5f3e](https://github.com/crimera/piko/commit/aae5f3e0a098540537bc7b3710cdcf2084d2b7bf))
+* **Instagram:** Let users choose where to hide like, share, and repost buttons ([fa7f369](https://github.com/crimera/piko/commit/fa7f369014eb4febad0cc02cb8a3d549c7af9ee5))
+* **Instagram:** Open hidden chats from settings and simplify hooks ([61b3bd2](https://github.com/crimera/piko/commit/61b3bd28633c744ae797e7e0d1245ebf85508ca3))
+* **Instagram:** Register download button long presses only for direct downloads ([affd488](https://github.com/crimera/piko/commit/affd4887268bed81dbf424cdd61ff8f231bfceb2))
+* **Instagram:** Reorganize recommended flag categories ([325b2c9](https://github.com/crimera/piko/commit/325b2c964c1de97b98ad299e4a046ff37cfb7aa7))
+* **Instagram:** Stop auto-scrolling at the oldest chat message ([87af43c](https://github.com/crimera/piko/commit/87af43c4aacba3f61eb3218501c93b0ed2734fe1))
+
+## [3.12.0-dev.7](https://github.com/crimera/piko/compare/v3.12.0-dev.6...v3.12.0-dev.7) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Pair custom font allocations with their constructors ([4773967](https://github.com/crimera/piko/commit/4773967d8bc05b5b5a0251657e8e3914f4f45ef7))
+* **Instagram:** Preserve emoji widths with custom fonts ([a937ff7](https://github.com/crimera/piko/commit/a937ff7a04fd574d6608e0e2fd26dc3555702b07))
+* **Instagram:** Restore previews in the download selection sheet ([4365fd6](https://github.com/crimera/piko/commit/4365fd6cf48a7edc830ea4cbaf2a3c86c78ca322))
+* **Twitter:** Append Piko Settings row instead of replacing Additional resources in NewX ([72c6555](https://github.com/crimera/piko/commit/72c6555db7d37ff786248dac357669683f717d65))
+* **Twitter:** Distinguish the inline download layout from shared event emitters ([7cf6b31](https://github.com/crimera/piko/commit/7cf6b31abf9721cff78f84b5c1270a58eb57119c))
+* **Twitter:** Fail closed when a NewX drawer icon-mapper list lacks a proven anchor row ([178a5f6](https://github.com/crimera/piko/commit/178a5f6f215560503ecef9d301153287f66c82f1))
+* **Twitter:** Follow delegated NewX post menu icon and click rendering ([96dc8f4](https://github.com/crimera/piko/commit/96dc8f400b1eba469150e2057f4ef35fdda9ac2a))
+* **Twitter:** Follow the native Photos gallery navigation call ([0497a70](https://github.com/crimera/piko/commit/0497a705fcb4753405edcd0ad6c11e0e8916a07c))
+* **Twitter:** Keep timeline refresh guards after removal of the home Back handler ([2ea758b](https://github.com/crimera/piko/commit/2ea758ba5f76b6d48a5fd0f168e855b3b62a6451))
+* **Twitter:** Open Piko Settings when tapped from NewX Settings Search ([5d4f053](https://github.com/crimera/piko/commit/5d4f053ed6a811abad84ce97c81388fb076b6434))
+* **Twitter:** Patch PostDetail reply sorting seeds and harden 12.45.1 resolvers ([3964f71](https://github.com/crimera/piko/commit/3964f71a93c6116fcb44765cd8115f3f30fedf4c))
+* **Twitter:** Remember reply sorting from the typed selection handler ([f372070](https://github.com/crimera/piko/commit/f372070c0309b1c1ef79f8d1399b4da4aa49b592))
+* **Twitter:** Resolve direct NewX navigation bar content ([ba95273](https://github.com/crimera/piko/commit/ba952735e04590324b8126fd92e23e7cf1a84757))
+* **Twitter:** Resolve NewX media menu titles and list types ([65619b8](https://github.com/crimera/piko/commit/65619b8537e15c69d4daedb0846b51fc8f98a6f8))
+* **Twitter:** Resolve NewX palette, like and tab tint changes ([7b21a09](https://github.com/crimera/piko/commit/7b21a09bd337f1605988ce1536d51d97e3185fcc))
+* **Twitter:** Resolve offline downloads after the rollout switch was removed ([1a277e6](https://github.com/crimera/piko/commit/1a277e683e4fbcb631bf29b403ad5d486a89e477))
+* **Twitter:** Resolve Spaces bar with multiple action callbacks ([a407a76](https://github.com/crimera/piko/commit/a407a762c128fd1e931d17b530e36e903bb2d072))
+* **Twitter:** Resolve the For You refresh controller from live page state ([2238670](https://github.com/crimera/piko/commit/22386702ce2d2c10b5318fe5d5868147ee4784dc))
+* **Twitter:** Restore Piko settings after the drawer Settings row on 12.45.1 ([9ee46c6](https://github.com/crimera/piko/commit/9ee46c651918f6f7dbd10963886c7558d4bc4444))
+* **Twitter:** Support item-based NewX drawer navigation ([562f272](https://github.com/crimera/piko/commit/562f2722e81e5d02a258ae38386d97d9c8f16c07))
+* **Twitter:** Unwrap timeline modules and use own media list in NewX profile photos gallery ([11e2eb8](https://github.com/crimera/piko/commit/11e2eb80f82a73e72ca29a2dc6eb06d4a92ab189))
+
+### ✨ New Features
+
+* **Instagram:** Add Pause Reels watch history patch ([1f86a86](https://github.com/crimera/piko/commit/1f86a86714deb32a472ae3f0e52340decc2924eb))
+* **Twitter:** Add support for X 12.44.0 and 12.45.1 ([7ca4eb5](https://github.com/crimera/piko/commit/7ca4eb5907036acf3e2a7dc722f1143daba4b3f8))
+* **Twitter:** Add support for X 12.46.1 and migrate NewX UI patches to string-anchored gates ([95445e6](https://github.com/crimera/piko/commit/95445e6ba8a86852617f2fb64c62370dbf441323))
+
+### 🔧 Improvements
+
+* **Instagram:** Clarify the Reels playback position setting ([7266e0e](https://github.com/crimera/piko/commit/7266e0e3595e789c71b880865720ff8d22b037ee))
+* **Instagram:** Organize settings categories and update their icons ([88dfba2](https://github.com/crimera/piko/commit/88dfba281e76ad33b6c2b3050f6bd96a4397b9d7))
+* **Instagram:** Replace the Distraction free category icon ([235df43](https://github.com/crimera/piko/commit/235df435236560dc10d774a12ad5705454ae782a))
+
+## [3.12.0-dev.6](https://github.com/crimera/piko/compare/v3.12.0-dev.5...v3.12.0-dev.6) (2026-11-23)
+
+### 🐛 Bug Fixes
+
+* Ignore touches on a bottom sheet while it closes ([#2331](https://github.com/crimera/piko/issues/2331)) ([c918af4](https://github.com/crimera/piko/commit/c918af4ed81f762ee24ec7799385ced7aaf97eb2))
+* **Instagram:** Account for static shortcuts when publishing DM share targets ([3f4a9ad](https://github.com/crimera/piko/commit/3f4a9adce3fd45a4dbf2d89193c046e1c0a334d4))
+* **Instagram:** Align patch dependencies and restore standalone DM features ([2966372](https://github.com/crimera/piko/commit/29663729bc0605cbcc567c1dfdd16bbea36517ad))
+* **Instagram:** Hide the floating stories tray in the home feed ([67d40a2](https://github.com/crimera/piko/commit/67d40a2feeebcd0a3ea5445487def62817f543fb))
+* **Instagram:** Hide the notes tray across inbox layouts ([c9ecc15](https://github.com/crimera/piko/commit/c9ecc15404778d052871de21b452a8ae3f094b03))
+* **Instagram:** Keep deleted messages visible during the back transition ([d1cf592](https://github.com/crimera/piko/commit/d1cf59239e76b0d3ab5e6db6a954616b8d1edbb6))
+* **Instagram:** Prefer the highest download quality and reuse cached alternatives ([21550c1](https://github.com/crimera/piko/commit/21550c1fd87bb552a655d1b0f22ba70b9275a87e))
+* **Instagram:** Prevent back gestures from selecting a settings row ([24ccfa3](https://github.com/crimera/piko/commit/24ccfa33067e081b40d8ac2c379a497f30fbae0b))
+* **Instagram:** Save audio as .m4a and report failed post and DM downloads ([#2332](https://github.com/crimera/piko/issues/2332)) ([1072b57](https://github.com/crimera/piko/commit/1072b573bf0a3404c0ba0400b15dbeb928de492a))
+* **Instagram:** Show settings and menu actions only when their features are available ([81b06b9](https://github.com/crimera/piko/commit/81b06b9d4d53df276d995367ba91899f3cced9cf))
+* **Instagram:** Stop downloads losing completion notifications and same-name items ([#2330](https://github.com/crimera/piko/issues/2330)) ([1086e10](https://github.com/crimera/piko/commit/1086e108cda17a49676012dd12bf49dd761da527))
+* **Instagram:** Validate story item limits and preserve text settings on save failure ([c80cb42](https://github.com/crimera/piko/commit/c80cb428a0587f2038dcd1c760e90ebc73507b56))
+
+### ✨ New Features
+
+* **Instagram:** Add "Custom emoji font" patch ([#2288](https://github.com/crimera/piko/issues/2288)) ([21244bc](https://github.com/crimera/piko/commit/21244bcc26e96d6dca3c904526cd21a8e37ff3ed))
+* **Instagram:** Add original signers patch ([2cac26d](https://github.com/crimera/piko/commit/2cac26d4bc1f01c80f94ab1b3b3ac51b929413a5))
+* **Instagram:** Allow screenshots in Instants ([e314af2](https://github.com/crimera/piko/commit/e314af27510ea8cbd4312dd417a77ddbe7eaaceb))
+* **Instagram:** Extend inbox lock to deleted message history ([b68439b](https://github.com/crimera/piko/commit/b68439b4c57711efcc44eef2a7d24b1cb76f2334))
+* **Twitter:** Add panorama strip layout and default NewX picker to staggered ([cf7b200](https://github.com/crimera/piko/commit/cf7b20018b32158fc34508813a567c67daeb226e))
+* **Twitter:** Add staggered layout and grid columns to NewX download picker ([e9028e7](https://github.com/crimera/piko/commit/e9028e772b06d567b2698057acae1d4c4910c424))
+
+### 🔧 Improvements
+
+* **Instagram:** Hide redundant photo downloads and empty resolution menus ([c9acf02](https://github.com/crimera/piko/commit/c9acf0218834e42ac9c31e0a21157d846606fdab))
+* **Instagram:** Limit flag search to the category list and preserve scroll position on refresh ([043bac8](https://github.com/crimera/piko/commit/043bac83f24664278b194aa2e9c418b70367e486))
+* **Instagram:** Prefer higher download quality for equal request counts ([1e15187](https://github.com/crimera/piko/commit/1e15187a12eafb9427b82f73935bd5218de7f8ba))
+* **Instagram:** Show current story settings and validate icon size ([7dfb7fc](https://github.com/crimera/piko/commit/7dfb7fc2c15d5108c386480db7ce2b4f842ea6bb))
+
+## [3.12.0-dev.5](https://github.com/crimera/piko/compare/v3.12.0-dev.4...v3.12.0-dev.5) (2026-11-20)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** Download every image from reposts with the inline download button ([e1d3157](https://github.com/crimera/piko/commit/e1d315719c37392648b6ccf681df83f0efdaad95))
+* **Twitter:** Hide iconless Grok rows in customized drawer ([a4ecf18](https://github.com/crimera/piko/commit/a4ecf18d59cfabf7af8c6a4c6232c1926511606d))
+
+### ✨ New Features
+
+* **Twitter:** Add grid view toggle to NewX inline download picker ([8c88f53](https://github.com/crimera/piko/commit/8c88f5355da9926d457b677fc5fdfe484a1c248a))
+
+### 🚀 Updated App Support
+
+* **Instagram:** Add support for 456.0.0.53.78 ([9ae877b](https://github.com/crimera/piko/commit/9ae877b3e3acad985c79f5936419b58e689b4e49))
+
+## [3.12.0-dev.4](https://github.com/crimera/piko/compare/v3.12.0-dev.3...v3.12.0-dev.4) (2026-11-19)
+
+### 🐛 Bug Fixes
+
+* **Disable Play Store updates:** Show original version code in crash logs ([4dc764c](https://github.com/crimera/piko/commit/4dc764cc3068683acd6d27cfec4b84ba50e1c1c7))
+* **Twitter:** Add `Spoof client version` patch to fix XChat "Update Required" ([#2302](https://github.com/crimera/piko/issues/2302)) ([8d265d8](https://github.com/crimera/piko/commit/8d265d819240f0ec48ab52c06dbc17d479f10f1b))
+
+### ✨ New Features
+
+* **Instagram:** Add recommended flags ([38e0976](https://github.com/crimera/piko/commit/38e0976ddf9d60e97a2343382e69b58d9970eee2))
+* **Instagram:** Send GIFs from the keyboard's GIF picker in DMs ([#2303](https://github.com/crimera/piko/issues/2303)) ([a0d905e](https://github.com/crimera/piko/commit/a0d905e013b30dcbd9146c3f6c056b0ca6e1cf4d))
+* **Twitter:** Add `Fix 20 photos support` patch for old X ([a0110b2](https://github.com/crimera/piko/commit/a0110b2c618c0f0d3916e2392158de267f6084db))
+
+### 🔧 Improvements
+
+* **Instagram:** Organize and localize recommended flags ([560db89](https://github.com/crimera/piko/commit/560db897c5fd25acc2b536fb8f6025bc94929bb0))
+
+## [3.12.0-dev.3](https://github.com/crimera/piko/compare/v3.12.0-dev.2...v3.12.0-dev.3) (2026-11-17)
+
+### 🐛 Bug Fixes
+
+* Declare NewX compatibility for "Disable Play Store updates" patch ([1feef65](https://github.com/crimera/piko/commit/1feef65e2e69ac9f331c09aacf3c263cbd3ce9bb))
+* **Twitter:** "Custom sharing domain" for old X fails ([ddb8d86](https://github.com/crimera/piko/commit/ddb8d8684325d15923b14374ed96c02bb3e186d3))
+
+### ✨ New Features
+
+* **Twitter:** Show a clear error message when attempting to apply old patches to NewX ([07709b2](https://github.com/crimera/piko/commit/07709b248bc6d2f461b70b9595a18b519624be98))
+
+## [3.12.0-dev.2](https://github.com/crimera/piko/compare/v3.12.0-dev.1...v3.12.0-dev.2) (2026-11-17)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Restore standalone onboarding permission prompt blocking ([ea36a69](https://github.com/crimera/piko/commit/ea36a6989723d38a5021ad9eba51469877ee897d))
+* **Twitter:** Enable legacy patches by default again ([962967c](https://github.com/crimera/piko/commit/962967c0140284a136c2344a4c431c48246ae048))
+
+### ✨ New Features
+
+* **Twitter:** Group patches into NewX patches and Old patches ([5422737](https://github.com/crimera/piko/commit/5422737fd6aed96a21bb73fcdece9990ca113a35))
+
+## [3.12.0-dev.1](https://github.com/crimera/piko/compare/v3.11.1...v3.12.0-dev.1) (2026-11-17)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Hide inline download button on own stories ([394149b](https://github.com/crimera/piko/commit/394149bec1934356f8da0619aa701d254c021926))
+* **Instagram:** Save whole images instead of truncated ones ([#2294](https://github.com/crimera/piko/issues/2294)) ([09cc0a5](https://github.com/crimera/piko/commit/09cc0a5629d9b89fbe72168ffd1fd7430b38b296))
+
+### ✨ New Features
+
+* **Instagram:** Add options for already downloaded media ([13d6ccb](https://github.com/crimera/piko/commit/13d6ccbfd5ab4bad7ef8c4f476f713cf01aef1d8))
+* **Twitter:** Add support for newer twitter versions ([7cd08a3](https://github.com/crimera/piko/commit/7cd08a3709022f815343c68afdec9cf19237b967))
 
 ## [3.11.1](https://github.com/crimera/piko/compare/v3.11.0...v3.11.1) (2026-11-10)
 
 ### 🐛 Bug Fixes
 
+* **Instagram:** Replace Change version code patch with `Disable Play Store updates` ([#2278](https://github.com/crimera/piko/issues/2278)) ([e513043](https://github.com/crimera/piko/commit/e5130437b15a67442b0b3819f3b30e3cb1a559ef))
 * **Instagram:** Spoof patched app signature to match original app ([#2281](https://github.com/crimera/piko/issues/2281)) ([47d8af4](https://github.com/crimera/piko/commit/47d8af42553dc2e5218e740834fee8e79da49e57))
+* **Instagram:** Remove `Disable analytics`, `Unlock employee options`, `Allow user network certificate`, `Disable telemetry`, `Unlock Plus benefits` patches ([7f3ca61](https://github.com/crimera/piko/commit/7f3ca610d86b73623c2bdae2cc19eb73ace22b13))
 
 ## [3.11.1-dev.1](https://github.com/crimera/piko/compare/v3.11.0...v3.11.1-dev.1) (2026-11-10)
 
 ### 🐛 Bug Fixes
 
+* **Instagram:** Replace Change version code patch with `Disable Play Store updates` ([#2278](https://github.com/crimera/piko/issues/2278)) ([e513043](https://github.com/crimera/piko/commit/e5130437b15a67442b0b3819f3b30e3cb1a559ef))
 * **Instagram:** Spoof patched app signature to match original app ([#2281](https://github.com/crimera/piko/issues/2281)) ([47d8af4](https://github.com/crimera/piko/commit/47d8af42553dc2e5218e740834fee8e79da49e57))
+* **Instagram:** Remove `Disable analytics`, `Unlock employee options`, `Allow user network certificate`, `Disable telemetry`, `Unlock Plus benefits` patches ([7f3ca61](https://github.com/crimera/piko/commit/7f3ca610d86b73623c2bdae2cc19eb73ace22b13))
 
 ## [3.11.0](https://github.com/crimera/piko/compare/v3.10.0...v3.11.0) (2026-11-09)
 

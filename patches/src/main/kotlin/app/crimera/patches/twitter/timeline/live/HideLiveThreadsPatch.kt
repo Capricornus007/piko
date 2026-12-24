@@ -11,44 +11,19 @@ import app.crimera.patches.twitter.utils.Constants.COMPATIBILITY_X
 import app.crimera.patches.twitter.utils.Constants.PREF_DESCRIPTOR
 import app.crimera.patches.twitter.utils.enableSettings
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
-import app.morphe.patcher.methodCall
+import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
-// 2026-11-27 覆核推翻先前 no-op 判斷（見 /tmp/recheck_livethreads.md）：
-// Fleets/Live Threads 未被物理移除，而是改名搬遷為 Fleetline / Spaces bar。
-// 舊 JsonFleetsTimelineResponse → com.x.http.spaces.FleetlineApiResponse(r0)，
-// 渲染為 com.x.spaces.ui.home.o 的 Spaces bar 橫條；三方證據（jadx+dex+UI 入口）俱在。
-//
-// 2026-12-01（X 12.48.0）：q 被掏空成 ContinuationImpl，mapper 搬到
-// com.x.spaces.bar.w.f(ApiFleetThread=com.x.http.spaces.i, Map, Map):e；
-// 唯一呼叫端 w.java:183-186 仍有 if-null 守衛，回 null 即可清空 fetch/cache。
-// 舊 clock.d.J 靜態 filter 已不復存在，改認 kotlin.text.l.g0（blank 檢查）。
-private object SpacesBarThreadMapperFingerprint : Fingerprint(
-    definingClass = "Lcom/x/spaces/bar/w;",
-    name = "f",
-    returnType = "Lcom/x/spaces/model/e;",
-    parameters =
-        listOf(
-            "Lcom/x/http/spaces/i;",
-            "Ljava/util/Map;",
-            "Ljava/util/Map;",
-        ),
+private object HideLiveThreadsFingerprint : Fingerprint(
+    definingClass = "Lcom/twitter/fleets/api/json/JsonFleetsTimelineResponse;",
     filters =
         listOf(
-            methodCall(
-                opcode = Opcode.INVOKE_INTERFACE,
-                definingClass = "Ljava/util/Map;",
-                name = "get",
-            ),
-            methodCall(
-                opcode = Opcode.INVOKE_STATIC,
-                definingClass = "Lkotlin/text/l;",
-                name = "g0",
-            ),
+            opcode(Opcode.IGET_OBJECT),
         ),
 )
 
@@ -62,24 +37,22 @@ val hideLiveThreadsPatch =
         dependsOn(settingsPatch)
 
         execute {
-            val method = SpacesBarThreadMapperFingerprint.method
-            val first = method.instructions.first()
+            val method = HideLiveThreadsFingerprint.method
+            val instructions = method.instructions
 
-            // 方法開頭插入：開關開啟 → 直接回傳 null（呼叫端 w.java:183-186 的
-            // if-null 守衛已有「略過此 item」語意）。v0 在原 idx 0 會被
-            // 還原，故此處借用 v0 存 boolean 安全。
-            method.addInstructionsWithLabels(
-                0,
+            val loc = instructions.first { it.opcode == Opcode.IGET_OBJECT }.location.index
+            val reg = method.getInstruction<OneRegisterInstruction>(loc).registerA
+
+            val HIDE_LIVE_DESCRIPTOR =
+                "invoke-static {v$reg}, $PREF_DESCRIPTOR;->liveThread(Ljava/util/ArrayList;)Ljava/util/ArrayList;"
+
+            method.addInstructions(
+                loc + 1,
                 """
-                invoke-static {}, $PREF_DESCRIPTOR;->hideLiveThreads()Z
-                move-result v0
-                if-eqz v0, :piko_show
-                const/4 v0, 0
-                return-object v0
+                $HIDE_LIVE_DESCRIPTOR
+                move-result-object v$reg
                 """.trimIndent(),
-                ExternalLabel("piko_show", first),
             )
-
             enableSettings("hideLiveThreads")
         }
     }

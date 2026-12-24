@@ -1,17 +1,18 @@
 [versions]
-morphe-patcher = "2.7.0"
-morphe-patches-library = "2.2.0-dev.4"
+morphe-patcher = "2.9.1"
+morphe-patches-library = "2.3.3"
 #noinspection GradleDependency
-smali = "aee934e659"
+smali = "a68ae1212f"
 gson = "2.15.0"
 annotation = "1.9.1"
 appcompat = "1.7.1"
 media3 = "1.11.0"
 shadow = "9.6.1"
 # Keep the published coordinate; settings.gradle.kts substitutes the sibling source in composite builds.
-piko-library = "0.11.0-dev.1"
+piko-library = "0.11.0-dev.2"
 
 [libraries]
+morphe-patcher = { module = "io.github.morpheapp:morphe-patcher", version.ref = "morphe-patcher" }
 morphe-patches-library = { module = "app.morphe:morphe-patches-library", version.ref = "morphe-patches-library" }
 morphe-extensions-library = { module = "app.morphe:morphe-extensions-library", version.ref = "morphe-patches-library" }
 # One release carries both artifacts, so they share one version.

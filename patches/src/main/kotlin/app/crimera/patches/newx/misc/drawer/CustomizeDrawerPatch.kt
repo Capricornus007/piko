@@ -16,17 +16,18 @@ import app.crimera.patches.newx.settings.resolveSettingsIconField
 import app.crimera.patches.settings.settingStrings
 import app.crimera.patches.newx.settings.newXMultiChoice
 import app.crimera.patches.newx.misc.navbar.NewXNavBarTabData
-import app.crimera.patches.newx.misc.inlineactions.controlFlowEdges
+import app.crimera.patches.newx.misc.inlineactions.parameterRegister
 import app.crimera.patches.newx.misc.inlineactions.provesParameterValue
 import app.crimera.patches.newx.misc.inlineactions.provesValueFromInstruction
 import app.crimera.patches.newx.misc.navbar.NewXTabDataFingerprint
 import app.crimera.patches.newx.misc.navbar.resolveNavBarItemContent
+import app.crimera.patches.newx.models.resolveCurrentMethod
 import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resource.hasResourceId
 import app.morphe.patcher.resource.resourceId
-import app.crimera.patches.newx.misc.navbar.toSmaliDescriptor
 import app.crimera.patches.newx.misc.navbar.validateNewXNavBarTabData
 import app.crimera.patches.newx.misc.navbar.resolveIconDrawables
 import app.crimera.patches.newx.utils.Constants.COMPATIBILITY_NEW_X
@@ -40,22 +41,19 @@ import app.crimera.patches.newx.utils.Constants.SETTINGS_REGISTRY_DESCRIPTOR
 import app.crimera.patches.common.hasComposeShape
 import app.crimera.patches.common.parameterDescriptors
 import app.crimera.bytecode.Block
-import app.crimera.bytecode.RegisterLimit
 import app.crimera.bytecode.Target
 import app.crimera.bytecode.fieldReference
 import app.crimera.bytecode.insertHook
 import app.crimera.bytecode.methodReference
-import app.crimera.patches.common.destinationRegisterOrNull
 import app.crimera.patches.common.requireAtMostOne
 import app.crimera.patches.common.requireExactlyOne
-import app.crimera.patches.common.valueReachesRegister
 import app.crimera.patches.common.scopedMatchAll
+import app.crimera.patches.common.scopedMatchAllOrNull
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.cloneMutable
@@ -65,17 +63,14 @@ import app.morphe.patcher.util.p0Register
 import app.morphe.patcher.util.registersUsed
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
-import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction22x
-import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction3rc
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
-import app.morphe.util.indexOfFirstInstruction
 
 private const val DRAWER_RESOURCE_ITEM_ID_PREFIX = "RESOURCE_NAME_"
 private const val DRAWER_RESOURCE_TYPE = "string"
@@ -84,8 +79,6 @@ private const val DRAWER_TAB_DONE_LABEL = "piko_drawer_tab_done"
 private const val COMPOSER_DESCRIPTOR = "Landroidx/compose/runtime/Composer;"
 private const val FUNCTION0_DESCRIPTOR = "Lkotlin/jvm/functions/Function0;"
 private const val FUNCTION1_DESCRIPTOR = "Lkotlin/jvm/functions/Function1;"
-private const val FUNCTION2_DESCRIPTOR = "Lkotlin/jvm/functions/Function2;"
-private const val FUNCTION3_DESCRIPTOR = "Lkotlin/jvm/functions/Function3;"
 private const val OBJECT_DESCRIPTOR = "Ljava/lang/Object;"
 private const val STRING_DESCRIPTOR = "Ljava/lang/String;"
 
@@ -230,11 +223,7 @@ private fun MutableMethod.injectDrawerItemGuard(hiddenItems: MultiChoiceSettingD
     val stringParamIndex =
         parameterTypes.indexOf("Ljava/lang/String;").takeIf { it >= 0 }
             ?: throw PatchException("NewX drawer item renderer does not have a String parameter: $this")
-    val precedingRegisters =
-        parameterTypes.subList(0, stringParamIndex).sumOf { type ->
-            if (type == "J" || type == "D") 2 else 1
-        }
-    val titleParameterRegister = p0Register + precedingRegisters
+    val titleParameterRegister = parameterRegister(stringParamIndex)
     injectDrawerGuard(
         hiddenItems = hiddenItems,
         predicateMethod = "shouldHide",
@@ -251,15 +240,13 @@ private fun MutableMethod.injectFixedDrawerItemGuard(
     hiddenItems: MultiChoiceSettingDefinition,
     itemId: String,
 ) {
-    val parameterRegisterCount =
-        parameterTypes.sumOf { type -> if (type == "J" || type == "D") 2 else 1 }
     injectDrawerGuard(
         hiddenItems = hiddenItems,
         predicateMethod = "shouldHideId",
         // The title is a literal, so no app register has to survive the read; the scratch
         // register below keeps the exclusion list of the lookup it replaces.
         readExcludedRegisters = emptyList(),
-        scratchExcludedRegisters = (0 until parameterRegisterCount).toList(),
+        scratchExcludedRegisters = (0 until numberOfParameterRegisters).toList(),
     ) { titleRegister ->
         constString(titleRegister, itemId)
     }
@@ -392,221 +379,9 @@ private fun injectDynamicDrawerOptions(
     }
 }
 
-private fun MethodReference.toSmaliDescriptor(): String =
-    "${definingClass}->${name}(${parameterTypes.joinToString("")})${returnType}"
-
-/** Where an injected drawer row reads its icon: an app icon field or a static icon accessor. */
-private sealed interface DrawerRowIcon {
-    val type: String
-
-    data class Field(val reference: FieldReference) : DrawerRowIcon {
-        override val type: String get() = reference.type
-    }
-
-    data class Accessor(val getter: MethodReference) : DrawerRowIcon {
-        override val type: String get() = getter.returnType
-    }
-}
-
-/** Title provider, icon and click of one row emitted by the patch. */
-private data class DrawerRowContent(
-    val icon: DrawerRowIcon,
-    val titleDescriptor: String,
-    val clickDescriptor: String,
-)
-
-/** One icon-gated row block: its rows emit only when the anchor call's icon is [gateIcon]. */
-private data class IconGatedRowBlock(
-    val gateIcon: FieldReference,
-    val rows: List<DrawerRowContent>,
-    val labelPrefix: String,
-)
-
-/**
- * ITEM-MODEL ROWS: the anchor call renders every item of a list, so the emitted rows must be
- * gated to one item. Each block compares the anchor call's icon argument with its item's static
- * icon (identity: icons are singletons in the icon class), which the model proved to belong to
- * exactly one item.
- *
- * All blocks share one hook, and each block's gate is evaluated on the untouched icon register.
- * A block that emits its rows jumps past the remaining gates to the original call, so a later
- * block never runs after an earlier block has overwritten the icon register. Each row skips on a
- * null title, like the title-row path, and exits to the original call on the block's final row.
- */
-private fun MutableMethod.injectIconGatedDrawerRows(call: DrawerItemRowCall, blocks: List<IconGatedRowBlock>) {
-    if (blocks.isEmpty() || blocks.any { it.rows.isEmpty() }) {
-        throw PatchException("NewX drawer gated row block has no rows")
-    }
-    val renderer = call.renderer
-    val callIndex = currentIndexOf(call)
-    val anchor =
-        instructions[callIndex] as? Instruction3rc
-            ?: throw PatchException("NewX drawer anchor row call is not a range invoke: $this @ $callIndex")
-    val parameters = renderer.parameterTypes.map(CharSequence::toString)
-    val titleIndex = parameters.indexOf(STRING_DESCRIPTOR)
-    val clickIndex = parameters.indexOf(FUNCTION0_DESCRIPTOR)
-    val iconIndex = parameters.indexOfFirst { it.startsWith("Lcom/x/icons/") }
-    if (!renderer.isSnapshotRowRenderer() || anchor.registerCount != parameters.size) {
-        throw PatchException("NewX drawer anchor row renderer has an unexpected shape: $renderer")
-    }
-    val startRegister = anchor.startRegister
-    val endRegister = startRegister + anchor.registerCount - 1
-    if (endRegister > 255) {
-        throw PatchException("NewX drawer anchor row registers are outside v0..v255: v$startRegister..v$endRegister")
-    }
-    val iconType = parameters[iconIndex]
-    blocks.forEach { block ->
-        if (block.gateIcon.type != iconType) {
-            throw PatchException("NewX drawer gate icon type changed: renderer=$iconType, gate=${block.gateIcon}")
-        }
-        block.rows.forEach { row ->
-            if (row.icon.type != iconType) {
-                throw PatchException("NewX drawer icon type changed: renderer=$iconType, icon=${row.icon}")
-            }
-        }
-    }
-    if (callIndex + 1 >= instructions.size) {
-        throw PatchException("NewX drawer anchor row has no continuation: $this")
-    }
-
-    val window = (startRegister..endRegister).toList()
-    val titleRegister = startRegister + titleIndex
-    val iconRegister = startRegister + iconIndex
-    val clickRegister = startRegister + clickIndex
-    // The gated rows overwrite the anchor's title, icon and click slots, and every block exits to the
-    // original call. Fail closed if the original code reads any of those slots after the anchor.
-    requireRegistersDeadAt(
-        index = callIndex + 1,
-        registers = listOf(titleRegister, iconRegister, clickRegister),
-        label = "NewX drawer gated rows",
-    )
-    val lastBlock = blocks.lastIndex
-    fun gateLabel(blockIndex: Int) = "${blocks[blockIndex].labelPrefix}_gate"
-    insertHook(
-        index = callIndex + 1,
-        // The rows reuse the anchor's register window, so scratch registers must avoid it.
-        excludedRegisters = window,
-        // A branch that skipped the anchor call has no valid window; keep it on the original code.
-        relocateBranchTargets = false,
-    ) {
-        // if-ne is format 22t: both operands must be four-bit registers.
-        val gateRegister = scratchRegister(RegisterLimit.FOUR_BIT)
-        val comparedIcon =
-            if (iconRegister <= 15) {
-                iconRegister
-            } else {
-                scratchRegister(RegisterLimit.FOUR_BIT).also { move(it, iconRegister, OBJECT_DESCRIPTOR) }
-            }
-        blocks.forEachIndexed { blockIndex, block ->
-            if (blockIndex > 0) label(gateLabel(blockIndex))
-            // A failed gate advances to the next block's gate; once a block matches, skipping its
-            // final row exits directly to Target.Original so no later gate sees mutated registers.
-            val nextGate = if (blockIndex == lastBlock) Target.Original else Target.Local(gateLabel(blockIndex + 1))
-            sget(gateRegister, block.gateIcon)
-            ifNe(comparedIcon, gateRegister, nextGate)
-            block.rows.forEachIndexed { rowIndex, row ->
-                if (rowIndex > 0) label("${block.labelPrefix}_${rowIndex - 1}")
-                val skip =
-                    if (rowIndex == block.rows.lastIndex) Target.Original else Target.Local("${block.labelPrefix}_$rowIndex")
-                invokeStatic(methodReference(row.titleDescriptor))
-                moveResult(titleRegister, STRING_DESCRIPTOR)
-                ifEqz(titleRegister, skip)
-                when (val icon = row.icon) {
-                    is DrawerRowIcon.Field -> sget(iconRegister, icon.reference)
-                    is DrawerRowIcon.Accessor -> {
-                        invokeStatic(icon.getter)
-                        moveResult(iconRegister, icon.type)
-                    }
-                }
-                invokeStatic(methodReference(row.clickDescriptor))
-                moveResult(clickRegister, FUNCTION0_DESCRIPTOR)
-                invokeStatic(renderer, *window.toIntArray())
-            }
-            // The icon register now holds this block's item icon, so later gates must not run.
-            if (blockIndex < lastBlock) goto(Target.Original)
-        }
-    }
-}
-
-/**
- * Fails closed unless none of [registers] can be read at [index] before being rewritten on any path.
- * Backward liveness over the method's CFG; exception edges carry pre-instruction state (leaving
- * before any destination write), so a throwing write cannot kill a register read in its handler.
- * A pure write (const, move-result, sget, new-instance, move, iget) kills its destination without
- * reading it.
- */
-internal fun MutableMethod.requireRegistersDeadAt(index: Int, registers: List<Int>, label: String) {
-    val code = instructions.toList()
-    val edges = code.controlFlowEdges(implementation?.tryBlocks.orEmpty())
-        ?: throw PatchException("$label: control flow of $this is not analyzable")
-    val liveIn = MutableList<Set<Int>>(code.size) { emptySet() }
-    var changed = true
-    while (changed) {
-        changed = false
-        for (current in code.indices.reversed()) {
-            val instruction = code[current]
-            val normalOut = mutableSetOf<Int>()
-            val exceptionalOut = mutableSetOf<Int>()
-            edges[current].forEach { edge ->
-                if (edge.exceptional) exceptionalOut += liveIn[edge.target] else normalOut += liveIn[edge.target]
-            }
-            val next = instruction.readRegisters() + (normalOut - instruction.killedRegisters()) + exceptionalOut
-            if (next != liveIn[current]) {
-                liveIn[current] = next
-                changed = true
-            }
-        }
-    }
-    val live = liveIn.getOrElse(index) { emptySet() }.intersect(registers.toSet())
-    if (live.isNotEmpty()) {
-        throw PatchException(
-            "$label overwrites ${live.sorted().joinToString { "v$it" }} still read after index $index in $this",
-        )
-    }
-}
-
-/**
- * Registers an instruction reads. A pure write reads its source register (if any) and never its
- * destination, unless source and destination overlap (e.g. `iget v0, v0` or overlapping wide move).
- */
-private fun Instruction.readRegisters(): Set<Int> {
-    if (pureWriteDestination() == null) return registersUsed.toSet()
-    val isWide = opcode.setsWideRegister()
-    val source = (this as? TwoRegisterInstruction)?.registerB
-    return when {
-        source == null -> emptySet()
-        isWide && opcode in WIDE_MOVE_OPCODES -> setOf(source, source + 1)
-        else -> setOf(source)
-    }
-}
-
-private val WIDE_MOVE_OPCODES = setOf(Opcode.MOVE_WIDE, Opcode.MOVE_WIDE_FROM16, Opcode.MOVE_WIDE_16)
-
-/** Registers an instruction overwrites without reading them (the destination of a pure write). */
-private fun Instruction.killedRegisters(): Set<Int> {
-    val destination = pureWriteDestination() ?: return emptySet()
-    return if (opcode.setsWideRegister()) setOf(destination, destination + 1) else setOf(destination)
-}
-
-/** Destination of an instruction that only writes it: constants, static/instance reads, moves, results. */
-private fun Instruction.pureWriteDestination(): Int? {
-    // dexlib2 names opcodes in smali form ("move-object/from16"); compare against the enum spelling.
-    val name = opcode.name.uppercase().replace('-', '_').replace('/', '_')
-    val pure =
-        name.startsWith("CONST") || name.startsWith("SGET") || name.startsWith("IGET") ||
-            name == "NEW_INSTANCE" || name.startsWith("MOVE")
-    if (!pure) return null
-    return when (this) {
-        is Instruction22x -> registerA
-        is TwoRegisterInstruction -> registerA
-        is OneRegisterInstruction -> registerA
-        else -> null
-    }
-}
-
 /**
  * ITEM-MODEL PATH. Hides rows by title in the titled renderers, lists the mapped item titles as
- * options, and emits the Piko settings row and the shortcut rows after the settings and Profile
+ * options, and registers the Piko settings row and the shortcut rows after the settings and Profile
  * item rows. Navigation, catalog and fixed-ID behaviors are shared with the title-row path.
  */
 private fun applyItemModelDrawer(
@@ -656,16 +431,7 @@ private fun applyItemModelDrawer(
     replaceDrawerTabOpenerBodies(tabNavigation)
 
     // ANCHORS: the settings item (resolved settings icon) and the Profile item.
-    val iconTypes =
-        model.anchorRowCalls.map { call ->
-            requireExactlyOne(
-                "NewX drawer anchor icon parameter in ${call.renderer}",
-                call.renderer.parameterTypes.map(CharSequence::toString).filter { it.startsWith("Lcom/x/icons/") },
-            )
-        }.distinct()
-    val iconType =
-        iconTypes.singleOrNull()
-            ?: throw PatchException("NewX drawer anchor rows use several icon types: $iconTypes")
+    val iconType = resolveDrawerAnchorIconType(model)
     val settingsIconField = resolveSettingsIconField(iconType)
     model.requireUniqueIconBranch(settingsIconField, "the settings item")
     val profileIconField =
@@ -698,22 +464,8 @@ private fun applyItemModelDrawer(
                     "$DRAWER_TAB_OPENER_DESCRIPTOR->getNotificationsClickHandler()$FUNCTION0_DESCRIPTOR",
             ),
         )
-    // Which list (menu or footer) renders an item is runtime data, so every anchor row receives
-    // both gated blocks; only the row of the matching item emits. Calls are injected in
-    // descending ordinal so the ordinal of every remaining anchor stays valid.
-    model.anchorRowCalls.groupBy { it.method.toSmaliDescriptor() }.values.forEachIndexed { methodIndex, calls ->
-        val method = requireExactlyOne("NewX drawer anchor method", calls.map { it.method }.distinct()).mutableMethod()
-        calls.sortedByDescending { it.rendererCallOrdinal }.forEach { call ->
-            val suffix = "${methodIndex}_${call.rendererCallOrdinal}"
-            method.injectIconGatedDrawerRows(
-                call,
-                listOf(
-                    IconGatedRowBlock(settingsIconField, listOf(pikoRow), "piko_drawer_settings_$suffix"),
-                    IconGatedRowBlock(profileIconField, shortcutRows, "piko_drawer_shortcuts_$suffix"),
-                ),
-            )
-        }
-    }
+    registerDrawerRowBlock(IconGatedRowBlock(settingsIconField, listOf(pikoRow), "piko_drawer_settings"))
+    registerDrawerRowBlock(IconGatedRowBlock(profileIconField, shortcutRows, "piko_drawer_shortcuts"))
 
     // THEME PATH / GROK PATH: same title-less widgets as the title-row path, in the item owner class.
     val themeMatches =
@@ -748,6 +500,13 @@ private data class DrawerTabNavigation(
 private val CASE_END_OPCODES = setOf(Opcode.RETURN_OBJECT, Opcode.RETURN_VOID, Opcode.THROW)
 
 private val INVOKE_INTERFACE_OPCODES = listOf(Opcode.INVOKE_INTERFACE, Opcode.INVOKE_INTERFACE_RANGE)
+
+private val INVOKE_FUNCTION1_OPCODES = INVOKE_INTERFACE_OPCODES + listOf(Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL_RANGE)
+
+/** Function1 itself, or (12.52+) the concrete lambda class R8 types the tab callback field as. */
+private fun String.implementsFunction1(): Boolean =
+    this == FUNCTION1_DESCRIPTOR ||
+        classDefByOrNull(this)?.interfaces?.contains(FUNCTION1_DESCRIPTOR) == true
 
 /** Item-model drawers dispatch Communities from the landing component's item handler. */
 /**
@@ -793,30 +552,106 @@ private fun resolveItemDrawerTabNavigation(
     val communitiesItem = requireExactlyOne(
         "NewX drawer Communities item", model.branchesWithTitle(communitiesTitle),
     ).itemType
-    val match = requireExactlyOne(
-        "NewX item drawer Communities navigation",
-        Fingerprint(
-            definingClass = "Lcom/x/main/landing/",
-            parameters = listOf(itemType),
-            returnType = "V",
-            isStatic = false,
-            filters = listOf(
-                fieldAccess(opcode = Opcode.SGET_OBJECT, definingClass = communitiesItem, type = communitiesItem),
-                fieldAccess(opcode = Opcode.SGET_OBJECT, definingClass = tabData.navigationType, name = "COMMUNITIES"),
-                methodCall(
-                    definingClass = FUNCTION1_DESCRIPTOR,
-                    name = "invoke",
-                    parameters = listOf(OBJECT_DESCRIPTOR),
-                    returnType = OBJECT_DESCRIPTOR,
-                    opcodes = INVOKE_INTERFACE_OPCODES,
-                ),
+    val legacyMatches = Fingerprint(
+        definingClass = "Lcom/x/main/landing/",
+        parameters = listOf(itemType),
+        returnType = "V",
+        isStatic = false,
+        filters = listOf(
+            fieldAccess(opcode = Opcode.SGET_OBJECT, definingClass = communitiesItem, type = communitiesItem),
+            fieldAccess(opcode = Opcode.SGET_OBJECT, definingClass = tabData.navigationType, name = "COMMUNITIES"),
+            methodCall(
+                definingClass = FUNCTION1_DESCRIPTOR,
+                name = "invoke",
+                parameters = listOf(OBJECT_DESCRIPTOR),
+                returnType = OBJECT_DESCRIPTOR,
+                opcodes = INVOKE_INTERFACE_OPCODES,
             ),
-        ).scopedMatchAll(),
-    )
-    val method = match.originalMethod
+        ),
+    ).scopedMatchAllOrNull().orEmpty()
+    val method: Method
+    val enumRead: Int
+    val tabChange: Int
+    if (legacyMatches.isNotEmpty()) {
+        val match = requireExactlyOne("NewX item drawer Communities navigation", legacyMatches)
+        method = match.originalMethod
+        enumRead = match.instructionMatches[1].index
+        tabChange = match.instructionMatches[2].index
+    } else {
+        // 12.52+ moves the Communities branch into a no-argument component method called inside
+        // the Communities item guard, and types the tab callback as its concrete Function1 class.
+        val dispatchCandidates =
+            Fingerprint(
+                definingClass = "Lcom/x/main/landing/",
+                parameters = listOf(itemType),
+                returnType = "V",
+                isStatic = false,
+                filters = listOf(
+                    fieldAccess(opcode = Opcode.SGET_OBJECT, definingClass = communitiesItem, type = communitiesItem),
+                ),
+            ).scopedMatchAll().flatMap { candidate ->
+                val dispatchMethod = candidate.originalMethod
+                val dispatchCode = dispatchMethod.instructions.toList()
+                val offsets = dispatchCode.runningFold(0) { acc, insn -> acc + insn.codeUnits }
+                val indexAtOffset = offsets.dropLast(1).withIndex().associate { (i, off) -> off to i }
+                val sgetIndex = candidate.instructionMatches[0].index
+                val guardIndex =
+                    (sgetIndex + 1 until dispatchCode.size).firstOrNull { index ->
+                        val insn = dispatchCode[index]
+                        insn.opcode == Opcode.IF_EQZ || insn.opcode == Opcode.IF_NE ||
+                            insn.opcode in CASE_END_OPCODES
+                    } ?: return@flatMap emptyList()
+                val guard = dispatchCode[guardIndex]
+                if (guard.opcode != Opcode.IF_EQZ && guard.opcode != Opcode.IF_NE) {
+                    return@flatMap emptyList()
+                }
+                val guardOffset = (guard as? OffsetInstruction)?.codeOffset ?: return@flatMap emptyList()
+                val branchEnd = indexAtOffset[offsets[guardIndex] + guardOffset] ?: return@flatMap emptyList()
+                if (branchEnd <= guardIndex) return@flatMap emptyList()
+                (guardIndex + 1 until branchEnd).mapNotNull { callIndex ->
+                    val insn = dispatchCode[callIndex]
+                    if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_DIRECT) {
+                        return@mapNotNull null
+                    }
+                    val callee = insn.getReference<MethodReference>() ?: return@mapNotNull null
+                    if (callee.definingClass != dispatchMethod.definingClass ||
+                        callee.parameterTypes.isNotEmpty() ||
+                        callee.returnType != "V"
+                    ) {
+                        return@mapNotNull null
+                    }
+                    dispatchMethod to callee
+                }
+            }
+        val (_, callee) = requireExactlyOne(
+            "NewX item drawer Communities dispatch",
+            dispatchCandidates,
+        ) { (owner, target) -> "$owner -> $target" }
+        method = callee.resolveCurrentMethod("NewX drawer Communities method")
+        val calleeCode = method.instructions.toList()
+        enumRead = requireExactlyOne(
+            "NewX drawer Communities enum read in $method",
+            calleeCode.withIndex().filter { (_, instruction) ->
+                instruction.opcode == Opcode.SGET_OBJECT &&
+                    instruction.getReference<FieldReference>()?.let {
+                        it.definingClass == tabData.navigationType && it.name == "COMMUNITIES"
+                    } == true
+            },
+        ).index
+        tabChange = requireExactlyOne(
+            "NewX drawer Communities tab callback in $method",
+            calleeCode.withIndex().filter { (index, instruction) ->
+                val reference = instruction.getReference<MethodReference>() ?: return@filter false
+                index > enumRead &&
+                    instruction.opcode in INVOKE_FUNCTION1_OPCODES &&
+                    reference.name == "invoke" &&
+                    reference.parameterTypes.map(CharSequence::toString) == listOf(OBJECT_DESCRIPTOR) &&
+                    reference.returnType == OBJECT_DESCRIPTOR &&
+                    reference.definingClass.implementsFunction1()
+            },
+        ).index
+    }
     val code = method.instructions.toList()
-    val enumRead = match.instructionMatches[1].index
-    val tabChange = match.instructionMatches[2].index
     val close = method.closeEventCallIndex(tabChange)
     val (tabFunction, tabArgument) = code[tabChange].registersUsed
     val (closeReceiver, closeArgument) = code[close].registersUsed
@@ -846,7 +681,7 @@ private fun resolveItemDrawerTabNavigation(
     val closeArgumentField = method.closeEventFields(close, closeArgument).let { fields ->
         requireExactlyOne("NewX drawer close event in $method", fields)
     }
-    if (tabChangeField.type != FUNCTION1_DESCRIPTOR || closeField.type != closeMethod.definingClass) {
+    if (!tabChangeField.type.implementsFunction1() || closeField.type != closeMethod.definingClass) {
         throw PatchException("NewX item drawer tab-change or close receiver has changed type in $method")
     }
     return DrawerTabNavigation(
@@ -957,61 +792,58 @@ val customizeNewXDrawerPatch =
         category("NewX patches")
         dependsOn(newXSettingsPatch)
         dependsOn(drawerResourceNamesPatch)
+        dependsOn(newXDrawerRowInjectionPatch)
 
         newXCustomScreen(
             id = "newx.drawer.editor",
             category = Categories.NAVIGATION,
-            strings = settingStrings("piko_newx_drawer_editor"),
+            strings = settingStrings("piko_newx_drawer_editor_title", summary = "piko_newx_drawer_editor_summary"),
             order = 90,
             fragmentClassDescriptor = DRAWER_EDITOR_DESCRIPTOR,
             iconResourceName = "ic_vector_menu",
         )
 
-        val showPikoSettingsInDrawer =
-            newXToggle(
-                id = "newx.navigation.show_piko_settings_in_drawer",
-                category = Categories.NAVIGATION,
-                strings = settingStrings("piko_newx_show_piko_settings_in_drawer"),
-                order = 100,
-                defaultValue = true,
-                visible = false,
-            )
+        newXToggle(
+            id = "newx.navigation.show_piko_settings_in_drawer",
+            category = Categories.NAVIGATION,
+            strings = settingStrings("piko_newx_show_piko_settings_in_drawer_title", summary = "piko_newx_show_piko_settings_in_drawer_summary"),
+            order = 100,
+            defaultValue = true,
+            visible = false,
+        )
 
-        val showMessagesInDrawer =
-            newXToggle(
-                id = "newx.navigation.show_messages_in_drawer",
-                category = Categories.NAVIGATION,
-                strings = settingStrings("piko_newx_show_messages_in_drawer"),
-                order = 110,
-                defaultValue = false,
-                visible = false,
-            )
+        newXToggle(
+            id = "newx.navigation.show_messages_in_drawer",
+            category = Categories.NAVIGATION,
+            strings = settingStrings("piko_newx_show_messages_in_drawer_title", summary = "piko_newx_show_messages_in_drawer_summary"),
+            order = 110,
+            defaultValue = false,
+            visible = false,
+        )
 
-        val showGrokInDrawer =
-            newXToggle(
-                id = "newx.navigation.show_grok_in_drawer",
-                category = Categories.NAVIGATION,
-                strings = settingStrings("piko_newx_show_grok_in_drawer"),
-                order = 120,
-                defaultValue = false,
-                visible = false,
-            )
+        newXToggle(
+            id = "newx.navigation.show_grok_in_drawer",
+            category = Categories.NAVIGATION,
+            strings = settingStrings("piko_newx_show_grok_in_drawer_title", summary = "piko_newx_show_grok_in_drawer_summary"),
+            order = 120,
+            defaultValue = false,
+            visible = false,
+        )
 
-        val showNotificationsInDrawer =
-            newXToggle(
-                id = "newx.navigation.show_notifications_in_drawer",
-                category = Categories.NAVIGATION,
-                strings = settingStrings("piko_newx_show_notifications_in_drawer"),
-                order = 130,
-                defaultValue = false,
-                visible = false,
-            )
+        newXToggle(
+            id = "newx.navigation.show_notifications_in_drawer",
+            category = Categories.NAVIGATION,
+            strings = settingStrings("piko_newx_show_notifications_in_drawer_title", summary = "piko_newx_show_notifications_in_drawer_summary"),
+            order = 130,
+            defaultValue = false,
+            visible = false,
+        )
 
         val hiddenItems =
             newXMultiChoice(
                 id = "newx.content.hidden_drawer_items",
                 category = Categories.NAVIGATION,
-                strings = settingStrings("piko_newx_drawer"),
+                strings = settingStrings("piko_newx_drawer_title", summary = "piko_newx_drawer_summary"),
                 order = 200,
                 defaultValue = emptySet(),
                 visible = false,
@@ -1023,6 +855,6 @@ val customizeNewXDrawerPatch =
             )
 
         execute {
-            applyItemModelDrawer(requireDrawerItemModel(), hiddenItems)
+            applyItemModelDrawer(resolvedDrawerItemModel(), hiddenItems)
         }
     }

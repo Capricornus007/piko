@@ -112,6 +112,7 @@
         <item>@string/piko_action_bar_button_ghost_mode_icon</item>
         <item>@string/piko_action_bar_button_create_icon</item>
         <item>@string/piko_action_bar_button_notifications_icon</item>
+        <item>@string/piko_action_bar_button_saved_icon</item>
     </string-array>
 
     <string-array name="piko_array_action_bar_main_feed_val">
@@ -119,6 +120,7 @@
         <item>GHOST_MODE_ICON</item>
         <item>CREATE</item>
         <item>NOTIFICATIONS</item>
+        <item>SAVED_ICON</item>
     </string-array>
 
     <string-array name="piko_array_action_bar_user_profile">
@@ -126,6 +128,8 @@
         <item>@string/piko_action_bar_button_profile_info_icon</item>
         <item>@string/piko_action_bar_button_ghost_mode_icon</item>
         <item>@string/piko_action_bar_button_create_icon</item>
+        <item>@string/piko_rec_flag_140592_0_name</item>
+        <item>@string/piko_rec_flag_58467_20_name</item>
     </string-array>
 
     <string-array name="piko_array_action_bar_user_profile_val">
@@ -133,6 +137,8 @@
         <item>PROFILE_INFO_ICON</item>
         <item>GHOST_MODE_ICON</item>
         <item>CREATE</item>
+        <item>MUSE</item>
+        <item>THREADS</item>
     </string-array>
 
     <string-array name="piko_array_action_bar_chat">
@@ -141,6 +147,7 @@
         <item>@string/piko_action_bar_button_jump_oldest_icon</item>
         <item>@string/piko_action_bar_button_audio_call_icon</item>
         <item>@string/piko_action_bar_button_video_call_icon</item>
+        <item>@string/piko_rec_flag_76757_0_name</item>
     </string-array>
 
     <string-array name="piko_array_action_bar_chat_val">
@@ -149,16 +156,19 @@
         <item>JUMP_OLDEST_ICON</item>
         <item>AUDIO_CALL_ICON</item>
         <item>VIDEO_CALL_ICON</item>
+        <item>BLENDS</item>
     </string-array>
 
     <string-array name="piko_array_action_bar_inbox">
         <item>@string/piko_action_bar_button_settings_icon</item>
         <item>@string/piko_action_bar_button_ghost_mode_icon</item>
+        <item>@string/piko_action_bar_button_saved_icon</item>
     </string-array>
 
     <string-array name="piko_array_action_bar_inbox_val">
         <item>SETTINGS_ICON</item>
         <item>GHOST_MODE_ICON</item>
+        <item>SAVED_ICON</item>
     </string-array>
 
     <string-array name="piko_array_reel_type">
