@@ -28,7 +28,10 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: '27'
+          # 2026-12-24：Adoptium API 暫時離線（api.adoptium.net 回 403/offline），
+          # setup-java 解析 java-version 27 時失敗（run 51649034579）。
+          # 改用 runner tool-cache 已內建的 21（上游亦用 17，Gradle 需求 >=17）。
+          java-version: '21'
 
       - name: Cache Gradle
         uses: burrunan/gradle-cache-action@v3

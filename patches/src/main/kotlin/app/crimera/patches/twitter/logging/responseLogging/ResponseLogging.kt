@@ -27,6 +27,11 @@ val responseLoggingPatch =
     patch(
         name = "Log server response",
         description = "Log json responses received from server",
+        // Capricornus007 fork: 此舊補丁只針對 12.19.1（COMPATIBILITY_X），
+        // 在 --force 修補新版時仍會被套用且 fingerprint 已失效（run 51645893676
+        // 在 12.49.0-alpha.03 失敗：ERROR: Failed: Log server response）。
+        // 預設改為停用，保留給明確需要它的 12.19.1 使用者手動啟用。
+        default = false,
     ) {
         compatibleWith(COMPATIBILITY_X)
         category("Old patches")
