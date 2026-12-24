@@ -1,3 +1,9 @@
+## [3.14.1](https://github.com/Capricornus007/piko/compare/v3.14.0...v3.14.1) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** 停用只針對 12.19.1 的舊補丁 Log server response 預設值 ([3487efc](https://github.com/Capricornus007/piko/commit/3487efc828968b57b7d2c5a8a9a0d2891ea17311))
+
 ## [3.14.0](https://github.com/Capricornus007/piko/compare/v3.13.0...v3.14.0) (2026-12-24)
 
 ### 🐛 Bug Fixes
