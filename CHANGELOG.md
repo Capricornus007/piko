@@ -1,3 +1,16 @@
+## [3.15.0](https://github.com/Capricornus007/piko/compare/v3.14.1...v3.15.0) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **NewX:** don't force inline translate button when auto-translate skips a post ([fe079a6](https://github.com/Capricornus007/piko/commit/fe079a69a28db10bf93556878f59c7fc31326e79))
+* **NewX:** harden resolvers and add 12.54.2-prod.01 compatibility ([cac83fc](https://github.com/Capricornus007/piko/commit/cac83fc69d5d56550d335196716552fc1cbe737c))
+* **NewX:** use shared parameterRegister helper ([a755035](https://github.com/Capricornus007/piko/commit/a7550358dffdc6c629eaf595e2bdd4c7dd0a87fb))
+* **NewX:** 合併上游 dev（X 12.54.2-prod.01 相容性、NewX resolver 強化與自動翻譯） ([cbb1d47](https://github.com/Capricornus007/piko/commit/cbb1d471010127bfaf6dc8a53b84ab77c14b20e0))
+
+### ✨ New Features
+
+* **NewX:** automatically translate posts and quotes ([99bd046](https://github.com/Capricornus007/piko/commit/99bd046330feb256a9d9677c54a818cd9887b950))
+
 ## [3.14.1](https://github.com/Capricornus007/piko/compare/v3.14.0...v3.14.1) (2026-12-24)
 
 ### 🐛 Bug Fixes
