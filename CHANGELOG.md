@@ -1,3 +1,9 @@
+## [3.15.2](https://github.com/Capricornus007/piko/compare/v3.15.1...v3.15.2) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **Twitter/NewX:** post-options 以暫存寄存器保住被覆寫的 action ([ba49bb8](https://github.com/Capricornus007/piko/commit/ba49bb88f74eab109ae77cfe3b3e6a298c3d432d))
+
 ## [3.15.1](https://github.com/Capricornus007/piko/compare/v3.15.0...v3.15.1) (2026-12-28)
 
 ### 🐛 Bug Fixes
