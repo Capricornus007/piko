@@ -50,6 +50,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import java.util.LinkedHashMap
 
 private const val POST_OPTIONS_STATE_PREFIX = "PostOptionsState(showOptionsDialog="
@@ -375,16 +376,17 @@ private fun injectLabelsAndIcons(contributions: List<PostOptionContribution>) {
         "NewX post-options row delegate",
         resolvePostOptionsRowDelegateCandidates(renderer.method, lookup, postActionType),
     )
+    var inlineConsumer: PostOptionsRowIconConsumer? = null
     if (row != null) {
         injectDelegatedRowIcons(row, contributions)
     } else {
-        val inlineConsumer = resolveIconConsumer(
+        inlineConsumer = resolveIconConsumer(
             method = renderer.method,
             startIndex = lookup.resultIndex + 1,
             requiredOpcode = { it == Opcode.INVOKE_STATIC || it == Opcode.INVOKE_STATIC_RANGE },
             label = "NewX inline post-options row icon consumer",
             matchCall = { index, call, reference, parameters, slots ->
-                val hasLabelSlot = requireAtMostOne(
+                val provenLabelSlot = requireAtMostOne(
                     "NewX inline post-options label parameter in $reference",
                     parameters.indices.filter { slot ->
                         parameters[slot] == STRING_DESCRIPTOR &&
@@ -396,32 +398,76 @@ private fun injectLabelsAndIcons(contributions: List<PostOptionContribution>) {
                                 allowCheckCast = true,
                             )
                     },
-                ) != null
-                if (!hasLabelSlot) null else {
-                    val actionOrigin = renderer.method.registerOriginAt(lookup.callIndex, lookup.actionRegister)
-                        ?: throw PatchException(
-                            "NewX post-options action v${lookup.actionRegister} has no single proven source at the feedback lookup",
-                        )
-                    lookup.actionRegister.takeIf {
-                        renderer.method.originProvesRegister(actionOrigin, lookup.actionRegister, index, lookup.actionRegister)
-                    }
+                )
+                val actionOrigin = renderer.method.registerOriginAt(lookup.callIndex, lookup.actionRegister)
+                    ?: throw PatchException(
+                        "NewX post-options action v${lookup.actionRegister} has no single proven source at the feedback lookup",
+                    )
+                if (provenLabelSlot != null &&
+                    renderer.method.originProvesRegister(actionOrigin, lookup.actionRegister, index, lookup.actionRegister)
+                ) {
+                    PostOptionsRowCallMatch(
+                        PostOptionsRowAction.Register(lookup.actionRegister),
+                        slots[provenLabelSlot],
+                        true,
+                    )
+                } else {
+                    // 12.55.0-beta.01：列標籤在呼叫前才由 local 變數定稿（move-object），
+                    // action 不在呼叫參數裡，只存在於 onClick lambda 的欄位。
+                    val labelSlot = provenLabelSlot ?: requireExactlyOne(
+                        "NewX inline post-options label parameter in $reference",
+                        parameters.indices.filter {
+                            parameters[it] == STRING_DESCRIPTOR && hasObjectMoveOrigin(renderer.method, index, slots[it])
+                        },
+                    )
+                    resolveLambdaAction(renderer.method, index, parameters, slots, actionOrigin, lookup.actionRegister)
+                        ?.let { PostOptionsRowCallMatch(it, slots[labelSlot], provenLabelSlot != null) }
                 }
             },
         )
         renderer.method.injectRowIconOverrides(inlineConsumer, contributions)
     }
-    renderer.method.insertHook(
-        index = lookup.resultIndex + 1,
-        excludedRegisters = listOf(lookup.actionRegister, lookup.labelRegister),
-        relocateBranchTargets = true,
-    ) {
-        contributions.forEach { contribution ->
-            invokeStatic(
-                methodReference("${contribution.handlerDescriptor}->$LABEL_FOR_SIGNATURE"),
-                lookup.actionRegister,
-                lookup.labelRegister,
-            )
-            moveResult(lookup.labelRegister, STRING_DESCRIPTOR)
+    val consumer = inlineConsumer
+    if (consumer != null && !consumer.labelFromLookup) {
+        val action = consumer.action
+        renderer.method.insertHook(
+            index = consumer.index,
+            excludedRegisters = listOfNotNull(
+                consumer.labelRegister,
+                (action as? PostOptionsRowAction.LambdaField)?.lambdaRegister,
+            ),
+            relocateBranchTargets = true,
+        ) {
+            val actionRegister = when (action) {
+                is PostOptionsRowAction.Register -> action.register
+                is PostOptionsRowAction.LambdaField ->
+                    scratchRegister(app.crimera.bytecode.RegisterLimit.BYTE).also {
+                        iget(it, action.lambdaRegister, action.field)
+                    }
+            }
+            contributions.forEach { contribution ->
+                invokeStatic(
+                    methodReference("${contribution.handlerDescriptor}->$LABEL_FOR_SIGNATURE"),
+                    actionRegister,
+                    consumer.labelRegister,
+                )
+                moveResult(consumer.labelRegister, STRING_DESCRIPTOR)
+            }
+        }
+    } else {
+        renderer.method.insertHook(
+            index = lookup.resultIndex + 1,
+            excludedRegisters = listOf(lookup.actionRegister, lookup.labelRegister),
+            relocateBranchTargets = true,
+        ) {
+            contributions.forEach { contribution ->
+                invokeStatic(
+                    methodReference("${contribution.handlerDescriptor}->$LABEL_FOR_SIGNATURE"),
+                    lookup.actionRegister,
+                    lookup.labelRegister,
+                )
+                moveResult(lookup.labelRegister, STRING_DESCRIPTOR)
+            }
         }
     }
 }
@@ -498,12 +544,26 @@ private fun Method.originProvesRegister(
     RegisterOrigin.Parameter -> provesParameterValue(targetIndex, targetRegister, originRegister)
 }
 
+private sealed interface PostOptionsRowAction {
+    data class Register(val register: Int) : PostOptionsRowAction
+
+    data class LambdaField(val lambdaRegister: Int, val field: FieldReference) : PostOptionsRowAction
+}
+
+private data class PostOptionsRowCallMatch(
+    val action: PostOptionsRowAction,
+    val labelRegister: Int,
+    val labelFromLookup: Boolean,
+)
+
 private data class PostOptionsRowIconConsumer(
     val index: Int,
     val reference: String,
     val iconRegister: Int,
     val iconType: String,
-    val actionRegister: Int,
+    val action: PostOptionsRowAction,
+    val labelRegister: Int,
+    val labelFromLookup: Boolean,
 )
 
 private fun resolveIconConsumer(
@@ -511,7 +571,7 @@ private fun resolveIconConsumer(
     startIndex: Int = 0,
     requiredOpcode: (Opcode) -> Boolean,
     label: String,
-    matchCall: (Int, Instruction, MethodReference, List<String>, List<Int>) -> Int?,
+    matchCall: (Int, Instruction, MethodReference, List<String>, List<Int>) -> PostOptionsRowCallMatch?,
 ): PostOptionsRowIconConsumer {
     val code = method.instructions.toList()
     val consumers = (startIndex until code.size).mapNotNull { index ->
@@ -524,7 +584,7 @@ private fun resolveIconConsumer(
             parameters.indices.filter { parameters[it].startsWith("Lcom/x/icons/") },
         ) ?: return@mapNotNull null
         val slots = parameters.indices.map { call.argumentRegister(reference, it) ?: return@mapNotNull null }
-        val actionRegister = matchCall(index, call, reference, parameters, slots) ?: return@mapNotNull null
+        val match = matchCall(index, call, reference, parameters, slots) ?: return@mapNotNull null
         val iconType = parameters[iconSlot]
         val iconRegister = slots[iconSlot]
         val rendersNativeIcon = code.take(index).withIndex().any { (loadIndex, load) ->
@@ -533,14 +593,88 @@ private fun resolveIconConsumer(
                     loadIndex, (load as OneRegisterInstruction).registerA, index, iconRegister,
                 )
         }
-        PostOptionsRowIconConsumer(index, reference.toString(), iconRegister, iconType, actionRegister)
-            .takeIf { rendersNativeIcon }
+        PostOptionsRowIconConsumer(
+            index,
+            reference.toString(),
+            iconRegister,
+            iconType,
+            match.action,
+            match.labelRegister,
+            match.labelFromLookup,
+        ).takeIf { rendersNativeIcon }
     }
     val consumer = requireExactlyOne("$label in $method", consumers)
     if (consumer.iconRegister > 255) {
         throw PatchException("$label icon v${consumer.iconRegister} is not byte-encodable")
     }
     return consumer
+}
+
+/** Register 在呼叫點是否由一個 object 搬移指令定稿（而非常數）。 */
+private fun hasObjectMoveOrigin(method: Method, callIndex: Int, register: Int): Boolean {
+    val origin = method.registerOriginAt(callIndex, register) as? RegisterOrigin.Definition ?: return false
+    val instruction = method.implementation?.instructions?.toList()?.getOrNull(origin.index) ?: return false
+    return instruction.opcode in OBJECT_MOVE_OPCODES
+}
+
+/**
+ * 12.55.0-beta.01 起 action 不再出現在列呼叫參數，而是被 onClick lambda 捕捉：
+ * 找到 Function0/1 參數背後的 new-instance 類別，再由建構子裡儲存 action 參數的
+ * iput-object 取出欄位，執行期用 iget-object 讀回 action。
+ */
+private fun resolveLambdaAction(
+    method: Method,
+    callIndex: Int,
+    parameterTypes: List<String>,
+    slots: List<Int>,
+    actionOrigin: RegisterOrigin,
+    actionRegister: Int,
+): PostOptionsRowAction.LambdaField? {
+    val code = method.implementation?.instructions?.toList() ?: return null
+    for ((parameterIndex, parameter) in parameterTypes.withIndex()) {
+        if (parameter != "Lkotlin/jvm/functions/Function0;" && parameter != "Lkotlin/jvm/functions/Function1;") continue
+        val lambdaRegister = slots[parameterIndex]
+        val moveOrigin = method.registerOriginAt(callIndex, lambdaRegister) as? RegisterOrigin.Definition ?: continue
+        val move = code.getOrNull(moveOrigin.index) as? TwoRegisterInstruction ?: continue
+        if (move.opcode !in OBJECT_MOVE_OPCODES) continue
+        val instanceOrigin = method.registerOriginAt(moveOrigin.index, move.registerB) as? RegisterOrigin.Definition ?: continue
+        val newInstance = code.getOrNull(instanceOrigin.index) ?: continue
+        if (newInstance.opcode != Opcode.NEW_INSTANCE) continue
+        val lambdaType = newInstance.getReference<TypeReference>()?.toString() ?: continue
+        val constructorIndex = (instanceOrigin.index until moveOrigin.index).firstOrNull { index ->
+            val instruction = code[index]
+            instruction.opcode in setOf(Opcode.INVOKE_DIRECT, Opcode.INVOKE_DIRECT_RANGE) &&
+                instruction.getReference<MethodReference>()?.let {
+                    it.name == "<init>" && it.definingClass == lambdaType
+                } == true
+        } ?: continue
+        val constructorCall = code[constructorIndex]
+        val constructorReference = constructorCall.getReference<MethodReference>() ?: continue
+        val argumentRegisters = constructorReference.parameterTypes.indices.map { index ->
+            constructorCall.argumentRegister(constructorReference, index)
+        }
+        if (argumentRegisters.any { it == null }) continue
+        val actionArgument = argumentRegisters.indices.singleOrNull { index ->
+            method.originProvesRegister(actionOrigin, actionRegister, constructorIndex, argumentRegisters[index]!!)
+        } ?: continue
+        val classDef = classDefByOrNull(lambdaType) ?: continue
+        val constructor = classDef.methods.firstOrNull { candidate ->
+            candidate.name == "<init>" &&
+                candidate.parameterTypes.map(CharSequence::toString) ==
+                constructorReference.parameterTypes.map(CharSequence::toString)
+        } ?: continue
+        val implementation = constructor.implementation ?: continue
+        var parameterRegister = implementation.registerCount - constructor.numberOfParameterRegisters + 1
+        for (index in 0 until actionArgument) {
+            parameterRegister += if (constructor.parameterTypes.elementAt(index).toString() in setOf("J", "D")) 2 else 1
+        }
+        val field = constructor.instructions.firstOrNull { instruction ->
+            instruction.opcode == Opcode.IPUT_OBJECT &&
+                (instruction as? TwoRegisterInstruction)?.registerA == parameterRegister
+        }?.getReference<FieldReference>() ?: continue
+        return PostOptionsRowAction.LambdaField(lambdaRegister, field)
+    }
+    return null
 }
 
 private fun app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.injectRowIconOverrides(
@@ -550,17 +684,30 @@ private fun app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.injectRowIc
 ) {
     val iconFields = contributions.associateWith { resolveIconField(it.iconResourceName, consumer.iconType) }
     val call = instructions[consumer.index]
+    val action = consumer.action
     insertHook(
         index = consumer.index,
-        excludedRegisters = (call.registersUsed + consumer.actionRegister).distinct(),
+        excludedRegisters = (
+            call.registersUsed + when (action) {
+                is PostOptionsRowAction.Register -> listOf(action.register)
+                is PostOptionsRowAction.LambdaField -> listOf(action.lambdaRegister)
+            }
+        ).distinct(),
         relocateBranchTargets = true,
     ) {
         val checkRegister = explicitCheckRegister ?: scratchRegister(app.crimera.bytecode.RegisterLimit.BYTE)
+        val actionRegister = when (action) {
+            is PostOptionsRowAction.Register -> action.register
+            is PostOptionsRowAction.LambdaField ->
+                scratchRegister(app.crimera.bytecode.RegisterLimit.BYTE).also {
+                    iget(it, action.lambdaRegister, action.field)
+                }
+        }
         contributions.forEachIndexed { index, contribution ->
             if (index > 0) label(iconContinuationLabel(index))
             invokeStatic(
                 methodReference("${contribution.handlerDescriptor}->$USES_ICON_SIGNATURE"),
-                consumer.actionRegister,
+                actionRegister,
             )
             moveResult(checkRegister, "Z")
             ifEqz(
@@ -596,7 +743,7 @@ private fun injectDelegatedRowIcons(row: MethodReference, contributions: List<Po
                         parameters[slot] == OBJECT_DESCRIPTOR && helper.provesParameterValue(index, slots[slot], actionParameter)
                     },
                 ) ?: return@resolveIconConsumer null
-                slots[actionSlot]
+                PostOptionsRowCallMatch(PostOptionsRowAction.Register(slots[actionSlot]), -1, true)
             }
         },
     )
