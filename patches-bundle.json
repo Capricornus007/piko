@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-28T05:48:02",
-  "description": "## [3.15.1](https://github.com/Capricornus007/piko/compare/v3.15.0...v3.15.1) (2026-12-28)\n\n### 🐛 Bug Fixes\n\n* **Twitter/NewX:** post-options 適配 12.55.0-beta.01 的列渲染 ([6f8e5d8](https://github.com/Capricornus007/piko/commit/6f8e5d8558b2ebc07ed2ba43955f83b6930c5b4c))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.1/patches-3.15.1.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.1/patches-3.15.1.mpp.asc",
-  "version": "3.15.1"
+  "created_at": "2026-12-28T06:26:33",
+  "description": "## [3.15.2](https://github.com/Capricornus007/piko/compare/v3.15.1...v3.15.2) (2026-12-28)\n\n### 🐛 Bug Fixes\n\n* **Twitter/NewX:** post-options 以暫存寄存器保住被覆寫的 action ([ba49bb8](https://github.com/Capricornus007/piko/commit/ba49bb88f74eab109ae77cfe3b3e6a298c3d432d))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.2/patches-3.15.2.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.2/patches-3.15.2.mpp.asc",
+  "version": "3.15.2"
 }
