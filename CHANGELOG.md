@@ -1,3 +1,9 @@
+## [3.15.1](https://github.com/Capricornus007/piko/compare/v3.15.0...v3.15.1) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **Twitter/NewX:** post-options 適配 12.55.0-beta.01 的列渲染 ([6f8e5d8](https://github.com/Capricornus007/piko/commit/6f8e5d8558b2ebc07ed2ba43955f83b6930c5b4c))
+
 ## [3.15.0](https://github.com/Capricornus007/piko/compare/v3.14.1...v3.15.0) (2026-12-24)
 
 ### 🐛 Bug Fixes
