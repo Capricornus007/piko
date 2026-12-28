@@ -488,6 +488,8 @@
     <string name="piko_newx_settings_search_no_results">找不到「%s」的結果</string>
     <string name="piko_newx_group_translation_title">翻譯</string>
     <string name="piko_newx_group_translation_summary">使用免費或自訂翻譯服務翻譯貼文</string>
+    <string name="piko_newx_translation_automatic_title">自動翻譯貼文</string>
+    <string name="piko_newx_translation_automatic_summary">使用你選擇的翻譯服務與目標語言，翻譯顯示中的貼文與引用。貼文文字會傳送給翻譯服務提供者；FxTwitter 會退回使用 Google。</string>
     <string name="piko_newx_translation_menu_option_title">在貼文選單中顯示翻譯</string>
     <string name="piko_newx_translation_menu_option_summary">在貼文選單中新增「翻譯」，並在面板中顯示譯文。</string>
     <string name="piko_newx_translation_force_button_title">強制顯示翻譯按鈕</string>
