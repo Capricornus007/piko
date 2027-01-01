@@ -14,11 +14,13 @@ import app.crimera.patches.settings.toggle
 import app.crimera.patches.newx.models.resolvedNewXInlineActionModels
 import app.crimera.patches.newx.misc.inlineactions.argumentRegister
 import app.crimera.patches.newx.misc.inlineactions.capturedInlineActionRendererCandidates
+import app.crimera.patches.newx.misc.inlineactions.controlFlowSuccessors
 import app.crimera.patches.newx.misc.inlineactions.destinationRegisterOrNull
 import app.crimera.patches.newx.misc.inlineactions.hasOnlyFallThroughInto
 import app.crimera.patches.newx.misc.inlineactions.normalControlFlowSuccessors
 import app.crimera.patches.newx.misc.inlineactions.provesValueFromInstruction
 import app.crimera.patches.newx.misc.inlineactions.provesValueFromInstructionOnSourcePaths
+import app.crimera.patches.newx.misc.inlineactions.reachableIndicesFrom
 import app.crimera.patches.newx.misc.inlineactions.resolveCapturedInlineActionEntryRenderer
 import app.crimera.patches.newx.models.newXInlineActionModelResolutionPatch
 import app.crimera.patches.newx.models.resolveMutableMethodOwner
@@ -62,7 +64,6 @@ import com.android.tools.smali.dexlib2.builder.instruction.BuilderSwitchElement
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
@@ -2817,6 +2818,18 @@ private fun MutableMethod.injectActivatedLikeTint(unfavoriteIndex: Int): Resolve
         indexed.index to targetIndex
     }
 
+    // 12.57 tests the money-like override between the liked Boolean's join and its branch, so the
+    // Boolean is followed over the control flow instead of requiring a straight-line join.
+    val successors = controlFlowSuccessors()
+        ?: throw PatchException("NewX activated-like tint control flow cannot be decoded: $this")
+    val reachableByAvoidedIndex = mutableMapOf<Int, Set<Int>>()
+    fun reachableAvoiding(index: Int): Set<Int> = reachableByAvoidedIndex.getOrPut(index) {
+        if (index == 0) return@getOrPut emptySet()
+        successors.mapIndexed { source, targets -> if (source == index) emptyList() else targets - index }
+            .reachableIndicesFrom(0)
+            ?: throw PatchException("NewX activated-like tint control flow leaves the method: $this")
+    }
+
     val colorCandidates = comparisons.flatMap { (comparisonIndex, comparisonTarget) ->
         methodInstructions.withIndex().flatMap { unary ->
             if (unary.index <= comparisonTarget || unary.value.opcode != Opcode.IF_EQZ) {
@@ -2836,9 +2849,8 @@ private fun MutableMethod.injectActivatedLikeTint(unfavoriteIndex: Int): Resolve
                 val join = (indexed.value as? BuilderOffsetInstruction)?.target?.location?.index
                     ?: return@filter false
                 join in (comparisonTarget + 1)..unary.index &&
-                    methodInstructions.subList(join, unary.index).none {
-                        it is OffsetInstruction || !it.opcode.canContinue() || it.writesRegister(booleanRegister)
-                    }
+                    unary.index !in reachableAvoiding(join) &&
+                    methodInstructions.keepsRegisterBetween(successors, join, unary.index, booleanRegister)
             }
             if (mergeGotos.size != 1) return@flatMap emptyList()
             val mergeGotoIndex = mergeGotos.single().index
@@ -2900,6 +2912,31 @@ private fun MutableMethod.injectActivatedLikeTint(unfavoriteIndex: Int): Resolve
         relocateBranchTargets = false,
     )
     return ResolvedActivatedLikeTint(activeLikeField, activeLikeLiteral, rendererCallIndex)
+}
+
+/** True when [end] is reachable from [start] and no path between them writes [register]. */
+private fun List<Instruction>.keepsRegisterBetween(
+    successors: List<List<Int>>,
+    start: Int,
+    end: Int,
+    register: Int,
+): Boolean {
+    val visited = mutableSetOf<Pair<Int, Boolean>>()
+    val pending = ArrayDeque(listOf(start to false))
+    var reached = false
+    while (pending.isNotEmpty()) {
+        val state = pending.removeFirst()
+        if (!visited.add(state)) continue
+        val (index, written) = state
+        if (index == end) {
+            if (written) return false
+            reached = true
+            continue
+        }
+        val writtenAfter = written || this[index].writesRegister(register)
+        successors[index].forEach { successor -> pending.addLast(successor to writtenAfter) }
+    }
+    return reached
 }
 
 private fun List<Instruction>.resolveBooleanNormalizationValue(
