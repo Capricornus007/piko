@@ -258,10 +258,17 @@ private fun filterMediaSheetOptions(
                 instructions.withIndex().any { (callIndex, call) ->
                     if (callIndex <= index + 1 || call.opcode !in STATIC_INVOKE_OPCODES) return@any false
                     val renderer = call.getReference<MethodReference>() ?: return@any false
-                    val listRegister = call.registersUsed.firstOrNull() ?: return@any false
-                    renderer.definingClass.startsWith(ACTION_SHEET_SCOPE) &&
-                        renderer.parameterTypes.firstOrNull() == reference.returnType &&
-                        method.provesValueFromInstruction(index + 1, result.registerA, callIndex, listRegister)
+                    if (!renderer.definingClass.startsWith(ACTION_SHEET_SCOPE)) return@any false
+                    // 12.57 moved the option list from the renderer's first parameter to its last,
+                    // so locate the list by type instead of by position.
+                    val listType = reference.returnType.toString()
+                    val parameters = renderer.parameterTypes.map(CharSequence::toString)
+                    val listIndexes = parameters.indices.filter { parameters[it] == listType }
+                    if (listIndexes.size != 1) return@any false
+                    val listIndex = listIndexes.single()
+                    val registerOffset = parameters.take(listIndex).sumOf { if (it == "J" || it == "D") 2 else 1 }
+                    val listRegister = call.registersUsed.getOrNull(registerOffset) ?: return@any false
+                    method.provesValueFromInstruction(index + 1, result.registerA, callIndex, listRegister)
                 }
             }
         }

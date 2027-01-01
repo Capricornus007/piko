@@ -19,6 +19,7 @@ import app.crimera.patches.common.destinationRegisterOrNull
 import app.crimera.patches.common.requireExactlyOne
 import app.crimera.patches.common.resolveIntegerLiteralOnCurrentPath
 import app.crimera.patches.newx.misc.inlineactions.normalControlFlowSuccessors
+import app.crimera.patches.newx.misc.inlineactions.parameterRegister
 import app.crimera.patches.newx.misc.inlineactions.provesParameterValue
 import app.crimera.patches.newx.misc.inlineactions.provesValueFromInstructionOnSourcePaths
 import app.crimera.patches.newx.misc.inlineactions.reachableIndicesFrom
@@ -430,6 +431,25 @@ internal fun resolveNavBarItemContent(tabData: NewXNavBarTabData): NavBarItemCon
     return direct.method.resolveDirectNavBarContent(tabData, renderer)
 }
 
+/**
+ * The register that carries the navigation enum into an icon mapper. 12.55 mappers took only the
+ * enum; 12.57 added the selected flag (`(Lcom/x/navigation/oe;Z)Lcom/x/icons/b;`), so the enum is
+ * no longer the sole argument. Extra primitive parameters are tolerated, object ones are not.
+ */
+private fun Instruction.navigationArgument(
+    reference: MethodReference,
+    navigationType: String,
+): Int? {
+    val parameters = reference.parameterTypes.map(CharSequence::toString)
+    val indexes = parameters.indices.filter { parameters[it] == navigationType }
+    if (indexes.size != 1) return null
+    if (parameters.any { it != navigationType && it !in ICON_MAPPER_EXTRA_PARAMETERS }) return null
+    val offset = parameters.take(indexes.single()).sumOf { if (it == "J" || it == "D") 2 else 1 }
+    return registersUsed.getOrNull(offset)
+}
+
+private val ICON_MAPPER_EXTRA_PARAMETERS = setOf("Z", "B", "S", "C", "I", "J", "F", "D")
+
 /** Direct Compose content takes the tab enum and calls separate icon mappers for each selection. */
 private fun MutableMethod.resolveDirectNavBarContent(
     tabData: NewXNavBarTabData,
@@ -456,10 +476,8 @@ private fun MutableMethod.resolveDirectNavBarContent(
             instruction.opcode !in setOf(Opcode.INVOKE_STATIC, Opcode.INVOKE_STATIC_RANGE)
         ) return@mapNotNull null
         val reference = instruction.getReference<MethodReference>() ?: return@mapNotNull null
-        if (reference.returnType != iconType ||
-            reference.parameterTypes.map(CharSequence::toString) != listOf(tabData.navigationType)
-        ) return@mapNotNull null
-        val tabArgument = instruction.registersUsed.singleOrNull() ?: return@mapNotNull null
+        if (reference.returnType != iconType) return@mapNotNull null
+        val tabArgument = instruction.navigationArgument(reference, tabData.navigationType) ?: return@mapNotNull null
         val result = code[index + 1] as? OneRegisterInstruction ?: return@mapNotNull null
         (index to reference).takeIf {
             result.opcode == Opcode.MOVE_RESULT_OBJECT &&
@@ -520,14 +538,48 @@ private fun MutableMethod.resolveReturnedTabIcons(navigationType: String, iconTy
     return NAV_BAR_NATIVE_TAB_OPTIONS.associate { (name, _) ->
         val key = enumCases[name] ?: throw PatchException("NewX navigation icon mapping has no case for $name")
         val case = requireExactlyOne("NewX direct navigation icon case for $name", cases.filter { it.key == key })
-        val load = code.getOrNull(case.startIndex) as? OneRegisterInstruction
-        val icon = load?.getReference<FieldReference>()
-        val result = code.returnObjectReachedFrom(case.startIndex + 1)
-        if (load?.opcode != Opcode.SGET_OBJECT || icon?.type != iconType ||
-            result == null || result.registerA != load.registerA
-        ) throw PatchException("NewX direct navigation icon case for $name does not return an icon field")
+        val icon =
+            caseIconField(case.startIndex, iconType)
+                ?: throw PatchException("NewX direct navigation icon case for $name does not return an icon field")
         name to icon
     }
+}
+
+/**
+ * The icon a switch case returns in the unselected state. 12.57 moved the selected flag into the
+ * icon mappers, so a case can branch on that flag before loading its icon (Grok does); follow the
+ * false path instead of requiring the case to start with the field load.
+ */
+private fun MutableMethod.caseIconField(startIndex: Int, iconType: String): FieldReference? {
+    val code = instructions.toList()
+    val booleanParameters =
+        parameterTypes.indices
+            .filter { parameterTypes[it].toString() == "Z" }
+            .map { parameterRegister(it) }
+    var index = startIndex
+    val visited = mutableSetOf<Int>()
+    while (visited.add(index)) {
+        val instruction = code.getOrNull(index) ?: return null
+        when (instruction.opcode) {
+            Opcode.SGET_OBJECT -> {
+                val load = instruction as? OneRegisterInstruction ?: return null
+                val icon = load.getReference<FieldReference>() ?: return null
+                val result = code.returnObjectReachedFrom(index + 1) ?: return null
+                return icon.takeIf { it.type == iconType && result.registerA == load.registerA }
+            }
+            Opcode.IF_EQZ, Opcode.IF_NEZ -> {
+                val condition = (instruction as? OneRegisterInstruction)?.registerA ?: return null
+                if (booleanParameters.none { provesParameterValue(index, condition, it) }) return null
+                val target = (instruction as? BuilderOffsetInstruction)?.target?.location?.index ?: return null
+                index = if (instruction.opcode == Opcode.IF_EQZ) target else index + 1
+            }
+            Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32 -> {
+                index = (instruction as? BuilderOffsetInstruction)?.target?.location?.index ?: return null
+            }
+            else -> return null
+        }
+    }
+    return null
 }
 
 /**
