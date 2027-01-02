@@ -1,3 +1,9 @@
+## [3.15.9](https://github.com/Capricornus007/piko/compare/v3.15.8...v3.15.9) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** 舊 settingsPatch hook 在 12.57 失敗時改為記錄並跳過，不拖垮依賴補丁 ([1b0ff52](https://github.com/Capricornus007/piko/commit/1b0ff528195437064fe3122f5f41bfb0064a7fcb))
+
 ## [3.15.8](https://github.com/Capricornus007/piko/compare/v3.15.7...v3.15.8) (2027-01-02)
 
 ### 🐛 Bug Fixes
