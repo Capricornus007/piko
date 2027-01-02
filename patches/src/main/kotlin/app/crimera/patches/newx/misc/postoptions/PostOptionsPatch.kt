@@ -43,6 +43,7 @@ import app.morphe.patcher.util.numberOfParameterRegisters
 import app.morphe.patcher.util.registersUsed
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReference
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
@@ -240,7 +241,18 @@ internal data class PostOptionsStateConstructor(
 
 internal fun resolvePostOptionsStateConstructor(): PostOptionsStateConstructor {
     val stateMatch = requireExactlyOne("NewX post-options state", PostOptionsStateFingerprint.matchAll())
-    val optionsField = stateMatch.fieldForToStringLabel(POST_OPTIONS_LIST_PREFIX)
+    // 12.57 的 toString 把 options／feedbackPrompts／showSendMoney 一起交給共用 helper 輸出，
+    // 字串標籤不再緊鄰欄位存取，會對到後面的 showSendMoney（Z）。此時退回狀態類別內唯一的 List 欄位。
+    val labelled = runCatching { stateMatch.fieldForToStringLabel(POST_OPTIONS_LIST_PREFIX) }.getOrNull()
+    val optionsField = labelled?.takeIf { it.type == LIST_DESCRIPTOR } ?: run {
+        val stateClass = classDefByOrNull(stateMatch.method.definingClass)
+            ?: throw PatchException("NewX post-options state class not found: ${stateMatch.method.definingClass}")
+        val field = requireExactlyOne(
+            "NewX post-options list field",
+            stateClass.fields.filter { !AccessFlags.STATIC.isSet(it.accessFlags) && it.type == LIST_DESCRIPTOR },
+        )
+        ImmutableFieldReference(stateClass.type, field.name, field.type) as FieldReference
+    }
     // The hooks replace this field's value with a List, not an arbitrary concrete collection.
     if (optionsField.type != LIST_DESCRIPTOR) {
         throw PatchException("NewX post-options field no longer accepts List: $optionsField")

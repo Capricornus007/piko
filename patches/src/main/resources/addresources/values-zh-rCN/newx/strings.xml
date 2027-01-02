@@ -487,6 +487,8 @@
     <string name="piko_newx_settings_search_no_results">未找到与 \"%s\" 匹配的设置</string>
     <string name="piko_newx_group_translation_title">翻译</string>
     <string name="piko_newx_group_translation_summary">用免费或自定义的翻译服务翻译帖子</string>
+    <string name="piko_newx_translation_automatic_title">自动翻译帖子</string>
+    <string name="piko_newx_translation_automatic_summary">使用所选翻译服务和目标语言翻译显示的帖子与引用。帖子文本会发送给翻译服务提供者；FxTwitter 会回退到 Google。</string>
     <string name="piko_newx_translation_menu_option_title">在帖子菜单中添加翻译</string>
     <string name="piko_newx_translation_menu_option_summary">在帖子菜单中加入“翻译”，并在弹出面板中显示译文。</string>
     <string name="piko_newx_translation_force_button_title">始终显示翻译按钮</string>
