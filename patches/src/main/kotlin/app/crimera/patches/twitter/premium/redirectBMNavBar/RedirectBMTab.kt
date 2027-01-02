@@ -25,7 +25,13 @@ val redirectBMTab =
         description = "Patch required to redirect bookmark folders to bookmark",
     ) {
         execute {
-            val method = TabLayoutFingerprint.method
+            // 12.57 起 Material TabLayout 的混淆方法名不再是 q；找不到就跳過本調整，
+            // 不要讓依賴它的 settingsPatch 整批失敗。
+            val method = runCatching { TabLayoutFingerprint.method }.getOrNull()
+            if (method == null) {
+                println("piko: 此 X 版本找不到 TabLayout.q，跳過 bookmark redirect 補丁")
+                return@execute
+            }
             val instructions = method.instructions
 
             val first_line = instructions.first { it.opcode == Opcode.IGET_OBJECT }
