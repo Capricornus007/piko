@@ -27,9 +27,14 @@ val tweetInfoHook =
         dependsOn(settingsPatch)
 
         execute {
+            val tweetInfoMethod = runCatching { TweetInfoHookFingerprint.method }.getOrNull()
+            if (tweetInfoMethod == null) {
+                println("piko: 12.57 JsonApiTweet mapper 指紋不可用，跳過 TweetInfoHook")
+                return@execute
+            }
             val TWEETINFO_ENTRY_DESCRIPTOR = "$PATCHES_DESCRIPTOR/TweetInfo"
 
-            val methods = TweetInfoHookFingerprint.method
+            val methods = tweetInfoMethod
             val instructions = methods.instructions
 
             val returnObj = instructions.last { it.opcode == Opcode.RETURN_OBJECT }.location.index
