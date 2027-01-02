@@ -251,7 +251,7 @@ internal fun resolvePostOptionsStateConstructor(): PostOptionsStateConstructor {
             "NewX post-options list field",
             stateClass.fields.filter { !AccessFlags.STATIC.isSet(it.accessFlags) && it.type == LIST_DESCRIPTOR },
         )
-        ImmutableFieldReference(stateClass.type, field.name, field.type, field.accessFlags) as FieldReference
+        ImmutableFieldReference(stateClass.type, field.name, field.type) as FieldReference
     }
     // The hooks replace this field's value with a List, not an arbitrary concrete collection.
     if (optionsField.type != LIST_DESCRIPTOR) {
