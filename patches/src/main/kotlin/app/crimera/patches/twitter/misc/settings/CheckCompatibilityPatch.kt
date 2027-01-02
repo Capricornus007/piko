@@ -17,23 +17,8 @@ internal val checkCompatibilityPatch = patch(
     dependsOn(versionCheckPatch)
 
     execute {
-        if (packageMetadata.versionName != "12.19.1-release.0") {
-            throw PatchException(
-                """
-
-#####################################
-
-Do not select the old X patches for NewX.
-
-Only version 12.19.1-release.0 is compatible with "Old patches". Version ${packageMetadata.versionName} is a NewX.
-
-Please deselect all "Old patches". Select only "NewX:" patches.
-
-Morphe Manager remembers the selection of old patches. Reset to default from "Selections" (🔖) > "Recommended patches".
-
-#####################################
-"""
-            )
-        }
+        // 2027-01-02：舊 X 補丁在 12.57 NewX 上逐個移植／驗證，不再以版本不符整批擋下。
+        // 舊補丁與 NewX 補丁並存時若指紋對不上，會在各自 finalize 時報明確錯誤。
+        println("NewX 12.57 相容性檢查已放行（version=${packageMetadata.versionName}）")
     }
 }
