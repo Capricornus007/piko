@@ -23,6 +23,10 @@ val tweetEntityPatch =
         description = "For tweet entity reflection",
     ) {
         execute {
+            if (runCatching { TweetObjectFingerprint.classDef }.isFailure) {
+                println("piko: 12.57 tweet entity 指紋不可用，跳過 TweetEntityPatch")
+                return@execute
+            }
             val (profileNameMethod, userNameMethod) =
                 with(TweetNamesFingerprint) {
                     Pair(

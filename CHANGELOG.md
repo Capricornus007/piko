@@ -1,3 +1,9 @@
+## [3.15.10](https://github.com/Capricornus007/piko/compare/v3.15.9...v3.15.10) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** 12.57 指紋缺失時跳過 TweetEntity/FeatureFlag/TweetInfoHook/deeplink 四個連鎖源頭 ([905bf0e](https://github.com/Capricornus007/piko/commit/905bf0eb94a90c812cd79fa4819d7f5275d81d4c))
+
 ## [3.15.9](https://github.com/Capricornus007/piko/compare/v3.15.8...v3.15.9) (2027-01-02)
 
 ### 🐛 Bug Fixes

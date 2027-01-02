@@ -17,9 +17,11 @@ val handleCustomDeepLinksPatch =
         description = "handle custom deeplink",
     ) {
         execute {
-            UrlInterpreterActivityCreateFingerprint.method.addInstruction(
-                0,
-                "invoke-static {p0}, $PATCHES_DESCRIPTOR/links/HandleCustomDeepLinksPatch;->rewriteCustomDeepLinks(Landroid/app/Activity;)V",
-            )
+            runCatching {
+                UrlInterpreterActivityCreateFingerprint.method.addInstruction(
+                    0,
+                    "invoke-static {p0}, $PATCHES_DESCRIPTOR/links/HandleCustomDeepLinksPatch;->rewriteCustomDeepLinks(Landroid/app/Activity;)V",
+                )
+            }.onFailure { println("piko: 12.57 UrlInterpreterActivity.onCreate 指紋不可用，跳過 handleCustomDeepLinks: $it") }
         }
     }

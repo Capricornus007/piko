@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-02T06:38:28",
-  "description": "## [3.15.9](https://github.com/Capricornus007/piko/compare/v3.15.8...v3.15.9) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter:** 舊 settingsPatch hook 在 12.57 失敗時改為記錄並跳過，不拖垮依賴補丁 ([1b0ff52](https://github.com/Capricornus007/piko/commit/1b0ff528195437064fe3122f5f41bfb0064a7fcb))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.9/patches-3.15.9.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.9/patches-3.15.9.mpp.asc",
-  "version": "3.15.9"
+  "created_at": "2027-01-02T06:59:21",
+  "description": "## [3.15.10](https://github.com/Capricornus007/piko/compare/v3.15.9...v3.15.10) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter:** 12.57 指紋缺失時跳過 TweetEntity/FeatureFlag/TweetInfoHook/deeplink 四個連鎖源頭 ([905bf0e](https://github.com/Capricornus007/piko/commit/905bf0eb94a90c812cd79fa4819d7f5275d81d4c))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.10/patches-3.15.10.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.10/patches-3.15.10.mpp.asc",
+  "version": "3.15.10"
 }

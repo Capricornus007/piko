@@ -35,8 +35,12 @@ val featureFlagPatch =
         category("Old patches")
         dependsOn(featureFlagResourcePatch, settingsPatch)
         execute {
-
-            val methods = FeatureFlagFingerprint.classDef.methods
+            val featureClass = runCatching { FeatureFlagFingerprint.classDef }.getOrNull()
+            if (featureClass == null) {
+                println("piko: 12.57 找不到 feature_switches_configs_crashlytics_enabled 類，跳過 Hook feature flag")
+                return@execute
+            }
+            val methods = featureClass.methods
             val booleanMethod = methods.first { it.returnType == "Z" && it.parameters == listOf("Ljava/lang/String;", "Z") }
 
             val METHOD =
