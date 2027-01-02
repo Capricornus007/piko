@@ -1,3 +1,9 @@
+## [3.15.5](https://github.com/Capricornus007/piko/compare/v3.15.4...v3.15.5) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter/NewX:** 12.57 把 icon 包進 o1 wrapper（q1 參數），改在 wrapper 建構子呼叫點注入 post-options 圖示 hook ([177d194](https://github.com/Capricornus007/piko/commit/177d194baef2762fe80bc8443a120772cb77d5c1))
+
 ## [3.15.4](https://github.com/Capricornus007/piko/compare/v3.15.3...v3.15.4) (2027-01-02)
 
 ### 🐛 Bug Fixes

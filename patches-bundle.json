@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-02T02:30:57",
-  "description": "## [3.15.4](https://github.com/Capricornus007/piko/compare/v3.15.3...v3.15.4) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter/NewX:** 12.57 timeline body 建構子參數順序改變，放寬 lambda 建構子比對 ([98084a4](https://github.com/Capricornus007/piko/commit/98084a4a4e22e44f3e20e589f0acf7b3f0ab0115))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.4/patches-3.15.4.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.4/patches-3.15.4.mpp.asc",
-  "version": "3.15.4"
+  "created_at": "2027-01-02T05:13:21",
+  "description": "## [3.15.5](https://github.com/Capricornus007/piko/compare/v3.15.4...v3.15.5) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter/NewX:** 12.57 把 icon 包進 o1 wrapper（q1 參數），改在 wrapper 建構子呼叫點注入 post-options 圖示 hook ([177d194](https://github.com/Capricornus007/piko/commit/177d194baef2762fe80bc8443a120772cb77d5c1))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.5/patches-3.15.5.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.5/patches-3.15.5.mpp.asc",
+  "version": "3.15.5"
 }
