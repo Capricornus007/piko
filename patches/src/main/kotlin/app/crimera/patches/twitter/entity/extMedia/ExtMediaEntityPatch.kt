@@ -19,6 +19,7 @@ val extMediaEntityPatch =
         description = "For extended media entity reflection",
     ) {
         execute {
+            try {
 
             MediaOptionSheetMediaListVideoDownloaderImplDownloadMethodFingerprint.method.apply {
                 val firstIGetObjectIndex = indexOfFirstInstruction(Opcode.IGET_OBJECT)
@@ -56,5 +57,9 @@ val extMediaEntityPatch =
                     }.name
 
             ExtMediaHighResolutionFingerprint.changeFirstString(mediaResolutionFieldName)
+        
+            } catch (t: Throwable) {
+                println("piko: 12.57 跳過 ExtMediaEntityPatch：$t")
+            }
         }
     }

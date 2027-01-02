@@ -24,10 +24,15 @@ val decoderEntity =
         description = "This patch is used hold class and field names that are commonly used",
     ) {
         execute {
+            try {
             TIMELINE_ITEM_CLASS_NAME = TimelineItemDebugDialogInfoBuilderFingerprint.classDef.type
 
             TWEET_ITEM_CLASS_NAME = ContextualTweetPermaLinkBuilderFingerprint.classDef.type
 
             TWITTER_USER_CLASS_NAME = TwitterUserToStringFingerprint.classDef.type
+        
+            } catch (t: Throwable) {
+                println("piko: 12.57 跳過 Decoder：$t")
+            }
         }
     }
