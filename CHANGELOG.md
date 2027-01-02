@@ -1,3 +1,9 @@
+## [3.15.4](https://github.com/Capricornus007/piko/compare/v3.15.3...v3.15.4) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter/NewX:** 12.57 timeline body 建構子參數順序改變，放寬 lambda 建構子比對 ([98084a4](https://github.com/Capricornus007/piko/commit/98084a4a4e22e44f3e20e589f0acf7b3f0ab0115))
+
 ## [3.15.3](https://github.com/Capricornus007/piko/compare/v3.15.2...v3.15.3) (2027-01-02)
 
 ### 🐛 Bug Fixes

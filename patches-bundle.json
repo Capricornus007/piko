@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-02T01:46:50",
-  "description": "## [3.15.3](https://github.com/Capricornus007/piko/compare/v3.15.2...v3.15.3) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **newx:** re-match navbar icon mappers and media-sheet list on 12.57 ([be037d0](https://github.com/Capricornus007/piko/commit/be037d0594864791fb1c3a3fcf5558a4c5096438))\n* **piko:** ImmutableFieldReference 只接受三參數 ([dd46356](https://github.com/Capricornus007/piko/commit/dd463561f76c734ae272c764be722456964eb06a))\n* **Twitter/NewX:** support X 12.57 divider and activated-like tint layouts ([645cd87](https://github.com/Capricornus007/piko/commit/645cd8790d5868547ffbbbef088bb04789215733))\n* **Twitter/NewX:** 適配 12.57 post-options 狀態欄位與雙 PaddingValues 實作 ([1b623a6](https://github.com/Capricornus007/piko/commit/1b623a6de173a99d990e35f7caa3e521f7397e72))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.3/patches-3.15.3.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.3/patches-3.15.3.mpp.asc",
-  "version": "3.15.3"
+  "created_at": "2027-01-02T02:30:57",
+  "description": "## [3.15.4](https://github.com/Capricornus007/piko/compare/v3.15.3...v3.15.4) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter/NewX:** 12.57 timeline body 建構子參數順序改變，放寬 lambda 建構子比對 ([98084a4](https://github.com/Capricornus007/piko/commit/98084a4a4e22e44f3e20e589f0acf7b3f0ab0115))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.4/patches-3.15.4.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.4/patches-3.15.4.mpp.asc",
+  "version": "3.15.4"
 }
