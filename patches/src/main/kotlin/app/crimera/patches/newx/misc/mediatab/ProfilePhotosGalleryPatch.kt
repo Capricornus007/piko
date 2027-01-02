@@ -276,8 +276,19 @@ private fun resolveComposeContracts(classDefs: List<ClassDef>): ResolvedComposeC
                         List(PADDING_SIDE_COUNT) { FLOAT_DESCRIPTOR }
             }
     }
-    val paddingImplementation =
-        requireExactlyOne("NewX PaddingValues four-side implementation", paddingImplementations)
+    // 12.57 出現兩個結構相同的 PaddingValues 實作（同一介面、同樣的零參數存取器名），
+    // 取其一即可；若候選之間的存取器名不一致仍視為失敗，避免對錯方法。
+    val paddingImplementation = paddingImplementations.firstOrNull()
+        ?: throw PatchException("NewX PaddingValues four-side implementation not found")
+    val accessorNames = paddingImplementation.methods.map { it.name }.toSet()
+    paddingImplementations.forEach { candidate ->
+        if (candidate.methods.map { it.name }.toSet() != accessorNames) {
+            throw PatchException(
+                "NewX PaddingValues implementations disagree: " +
+                    paddingImplementations.joinToString { it.type },
+            )
+        }
+    }
     val constructor =
         requireExactlyOne(
             "NewX PaddingValues four-side constructor",
