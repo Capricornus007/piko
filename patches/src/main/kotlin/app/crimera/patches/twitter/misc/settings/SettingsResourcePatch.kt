@@ -17,6 +17,12 @@ import org.w3c.dom.Element
 internal val settingsResourcePatch =
     patch {
         execute {
+            // 12.57 已移除 res/xml/settings_root.xml（設定改走 NewX 的 registry/Compose 畫面）。
+            // 舊設定 UI 資源注入在這種版本整段跳過，讓依賴 settingsPatch 的舊補丁不再連鎖失敗。
+            if (runCatching { document("res/xml/settings_root.xml").use { } }.isFailure) {
+                println("piko: 此 X 版本沒有 res/xml/settings_root.xml，跳過舊設定 UI 資源注入")
+                return@execute
+            }
             // replace the keyword `ripped` from version name back to original format.
             val versionName = packageMetadata.versionName
             val rippedKeyword = "-ripped"
