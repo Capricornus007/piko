@@ -1,3 +1,10 @@
+## [3.15.6](https://github.com/Capricornus007/piko/compare/v3.15.5...v3.15.6) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** 放行 12.57 上的舊補丁（改為記錄而非整批 PatchException），供 NewX 逐個移植驗證 ([f183c90](https://github.com/Capricornus007/piko/commit/f183c9086a183e05e7ccd9aeb1374dc4bfc415c1))
+* 用 println 取代不存在的 Patch.logger ([443bc32](https://github.com/Capricornus007/piko/commit/443bc320ceb8c6b35c0c7b98d777fa1eca94b813))
+
 ## [3.15.5](https://github.com/Capricornus007/piko/compare/v3.15.4...v3.15.5) (2027-01-02)
 
 ### 🐛 Bug Fixes

@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-02T05:13:21",
-  "description": "## [3.15.5](https://github.com/Capricornus007/piko/compare/v3.15.4...v3.15.5) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter/NewX:** 12.57 把 icon 包進 o1 wrapper（q1 參數），改在 wrapper 建構子呼叫點注入 post-options 圖示 hook ([177d194](https://github.com/Capricornus007/piko/commit/177d194baef2762fe80bc8443a120772cb77d5c1))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.5/patches-3.15.5.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.5/patches-3.15.5.mpp.asc",
-  "version": "3.15.5"
+  "created_at": "2027-01-02T05:36:12",
+  "description": "## [3.15.6](https://github.com/Capricornus007/piko/compare/v3.15.5...v3.15.6) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter:** 放行 12.57 上的舊補丁（改為記錄而非整批 PatchException），供 NewX 逐個移植驗證 ([f183c90](https://github.com/Capricornus007/piko/commit/f183c9086a183e05e7ccd9aeb1374dc4bfc415c1))\n* 用 println 取代不存在的 Patch.logger ([443bc32](https://github.com/Capricornus007/piko/commit/443bc320ceb8c6b35c0c7b98d777fa1eca94b813))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.6/patches-3.15.6.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.6/patches-3.15.6.mpp.asc",
+  "version": "3.15.6"
 }
