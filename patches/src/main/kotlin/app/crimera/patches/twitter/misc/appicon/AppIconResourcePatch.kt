@@ -16,6 +16,7 @@ import app.morphe.util.findElementByAttributeValueOrThrow
 val appIconResourcePatch =
     patch {
         execute {
+            try {
             copyResources(
                 "twitter/settings",
                 ResourceGroup(
@@ -128,6 +129,10 @@ val appIconResourcePatch =
                         insertAfter = activityAlias
                     }
                 }
+            }
+        
+            } catch (t: Throwable) {
+                println("piko: 12.57 跳過 AppIconResourcePatch：$t")
             }
         }
     }

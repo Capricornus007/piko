@@ -17,6 +17,7 @@ import org.w3c.dom.Element
 private val selectableTextResourcePatch =
     patch {
         execute {
+            try {
             val ids =
                 listOf(
                     "user_name",
@@ -33,6 +34,10 @@ private val selectableTextResourcePatch =
                         text.setAttribute("android:textIsSelectable", "true")
                     }
                 }
+            }
+        
+            } catch (t: Throwable) {
+                println("piko: 12.57 跳過 SelectableTextPatch：$t")
             }
         }
     }
