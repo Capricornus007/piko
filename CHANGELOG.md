@@ -1,3 +1,9 @@
+## [3.15.8](https://github.com/Capricornus007/piko/compare/v3.15.7...v3.15.8) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** TabLayout.q 指紋不匹配時跳過 RedirectBMTab，不再拖垮 settingsPatch 依賴鏈 ([61962c5](https://github.com/Capricornus007/piko/commit/61962c58e56f3e5e88d33e51da52874eb6110915))
+
 ## [3.15.7](https://github.com/Capricornus007/piko/compare/v3.15.6...v3.15.7) (2027-01-02)
 
 ### 🐛 Bug Fixes

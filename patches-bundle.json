@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-02T06:14:33",
-  "description": "## [3.15.7](https://github.com/Capricornus007/piko/compare/v3.15.6...v3.15.7) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter:** 12.57 無 settings_root.xml 時跳過舊設定 UI 資源注入，不再讓 settingsPatch 連鎖失敗 ([746ecd0](https://github.com/Capricornus007/piko/commit/746ecd0c6b404c9a16ceb60786ba89ca338fce6e))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.7/patches-3.15.7.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.7/patches-3.15.7.mpp.asc",
-  "version": "3.15.7"
+  "created_at": "2027-01-02T06:26:09",
+  "description": "## [3.15.8](https://github.com/Capricornus007/piko/compare/v3.15.7...v3.15.8) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter:** TabLayout.q 指紋不匹配時跳過 RedirectBMTab，不再拖垮 settingsPatch 依賴鏈 ([61962c5](https://github.com/Capricornus007/piko/commit/61962c58e56f3e5e88d33e51da52874eb6110915))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.8/patches-3.15.8.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.8/patches-3.15.8.mpp.asc",
+  "version": "3.15.8"
 }
