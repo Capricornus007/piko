@@ -1,3 +1,9 @@
+## [3.15.7](https://github.com/Capricornus007/piko/compare/v3.15.6...v3.15.7) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** 12.57 無 settings_root.xml 時跳過舊設定 UI 資源注入，不再讓 settingsPatch 連鎖失敗 ([746ecd0](https://github.com/Capricornus007/piko/commit/746ecd0c6b404c9a16ceb60786ba89ca338fce6e))
+
 ## [3.15.6](https://github.com/Capricornus007/piko/compare/v3.15.5...v3.15.6) (2027-01-02)
 
 ### 🐛 Bug Fixes

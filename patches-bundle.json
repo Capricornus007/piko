@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-02T05:36:12",
-  "description": "## [3.15.6](https://github.com/Capricornus007/piko/compare/v3.15.5...v3.15.6) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter:** 放行 12.57 上的舊補丁（改為記錄而非整批 PatchException），供 NewX 逐個移植驗證 ([f183c90](https://github.com/Capricornus007/piko/commit/f183c9086a183e05e7ccd9aeb1374dc4bfc415c1))\n* 用 println 取代不存在的 Patch.logger ([443bc32](https://github.com/Capricornus007/piko/commit/443bc320ceb8c6b35c0c7b98d777fa1eca94b813))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.6/patches-3.15.6.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.6/patches-3.15.6.mpp.asc",
-  "version": "3.15.6"
+  "created_at": "2027-01-02T06:14:33",
+  "description": "## [3.15.7](https://github.com/Capricornus007/piko/compare/v3.15.6...v3.15.7) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter:** 12.57 無 settings_root.xml 時跳過舊設定 UI 資源注入，不再讓 settingsPatch 連鎖失敗 ([746ecd0](https://github.com/Capricornus007/piko/commit/746ecd0c6b404c9a16ceb60786ba89ca338fce6e))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.7/patches-3.15.7.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.7/patches-3.15.7.mpp.asc",
+  "version": "3.15.7"
 }
