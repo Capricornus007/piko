@@ -1,3 +1,9 @@
+## [3.15.11](https://github.com/Capricornus007/piko/compare/v3.15.10...v3.15.11) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** 12.57 缺資源/指紋時容錯跳過（TweetInfoEntity/AppIcon/MoreProfileInfo/SelectableText/ImportExportLoginToken） ([d131d55](https://github.com/Capricornus007/piko/commit/d131d5537db704655c7d0aa5ddaaedb802dc2cb2))
+
 ## [3.15.10](https://github.com/Capricornus007/piko/compare/v3.15.9...v3.15.10) (2027-01-02)
 
 ### 🐛 Bug Fixes
