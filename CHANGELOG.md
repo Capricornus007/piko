@@ -1,3 +1,9 @@
+## [3.15.12](https://github.com/Capricornus007/piko/compare/v3.15.11...v3.15.12) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** 12.57 缺指紋時容錯跳過 ExtMediaEntityPatch/Decoder ([7b88056](https://github.com/Capricornus007/piko/commit/7b880563628b1c6cd56397693cb9001f306c4b5c))
+
 ## [3.15.11](https://github.com/Capricornus007/piko/compare/v3.15.10...v3.15.11) (2027-01-02)
 
 ### 🐛 Bug Fixes

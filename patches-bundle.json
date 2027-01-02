@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-02T07:11:44",
-  "description": "## [3.15.11](https://github.com/Capricornus007/piko/compare/v3.15.10...v3.15.11) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter:** 12.57 缺資源/指紋時容錯跳過（TweetInfoEntity/AppIcon/MoreProfileInfo/SelectableText/ImportExportLoginToken） ([d131d55](https://github.com/Capricornus007/piko/commit/d131d5537db704655c7d0aa5ddaaedb802dc2cb2))",
-  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.11/patches-3.15.11.mpp",
-  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.11/patches-3.15.11.mpp.asc",
-  "version": "3.15.11"
+  "created_at": "2027-01-02T07:27:19",
+  "description": "## [3.15.12](https://github.com/Capricornus007/piko/compare/v3.15.11...v3.15.12) (2027-01-02)\n\n### 🐛 Bug Fixes\n\n* **Twitter:** 12.57 缺指紋時容錯跳過 ExtMediaEntityPatch/Decoder ([7b88056](https://github.com/Capricornus007/piko/commit/7b880563628b1c6cd56397693cb9001f306c4b5c))",
+  "download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.12/patches-3.15.12.mpp",
+  "signature_download_url": "https://github.com/Capricornus007/piko/releases/download/v3.15.12/patches-3.15.12.mpp.asc",
+  "version": "3.15.12"
 }
