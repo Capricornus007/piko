@@ -19,6 +19,7 @@ val twitterUserEntity =
         description = "For Twitter user entity reflection",
     ) {
         execute {
+            try {
 
 //            val intList = listOf(STRING_LIST[1], STRING_LIST[2], STRING_LIST[3], STRING_LIST[4])
 //            val intFingerprints =
@@ -57,6 +58,10 @@ val twitterUserEntity =
                         fingerprintList[strListIndex].changeFirstString(fieldName)
                     }
                 }
+            }
+        
+            } catch (t: Throwable) {
+                println("piko: 12.57 跳過 TwitterUserEntity：$t")
             }
         }
     }

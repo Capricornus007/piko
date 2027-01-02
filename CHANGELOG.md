@@ -1,3 +1,9 @@
+## [3.15.13](https://github.com/Capricornus007/piko/compare/v3.15.12...v3.15.13) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** 12.57 缺指紋時容錯跳過 ShareMenuButtonOnClickHook/TwitterUserEntity ([11ccd9c](https://github.com/Capricornus007/piko/commit/11ccd9c6a0f99cd22f9ba8b3d0b9fe341dbe6e89))
+
 ## [3.15.12](https://github.com/Capricornus007/piko/compare/v3.15.11...v3.15.12) (2027-01-02)
 
 ### 🐛 Bug Fixes

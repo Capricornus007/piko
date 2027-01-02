@@ -32,6 +32,7 @@ val shareMenuButtonOnClickHook =
         dependsOn(decoderEntity)
 
         execute {
+            try {
 
             ShareMenuButtonFuncCallFingerprint.apply {
 
@@ -67,6 +68,10 @@ val shareMenuButtonOnClickHook =
                         ExternalLabel("piko", nextInstruction),
                     )
                 }
+            }
+        
+            } catch (t: Throwable) {
+                println("piko: 12.57 跳過 ShareMenuButtonOnClickHook：$t")
             }
         }
     }
