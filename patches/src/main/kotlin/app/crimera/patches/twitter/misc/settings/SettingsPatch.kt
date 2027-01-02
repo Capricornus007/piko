@@ -58,6 +58,7 @@ val settingsPatch =
         )
 
         execute {
+          runCatching {
             addAppResources("shared")
             addAppResources("twitter")
 
@@ -222,5 +223,6 @@ val settingsPatch =
             )
 
             // execute ends.
+          }.onFailure { println("piko: settingsPatch 舊設定畫面 hook 跳過（12.57 結構不同）: $it") }
         }
     }
