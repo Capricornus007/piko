@@ -15,6 +15,7 @@ internal val fieldList = listOf("fast_follower_stat", "tweet_stat", "article_sta
 internal val moreProfileInfoResourcePatch =
     patch {
         execute {
+            try {
             document("res/layout/profile_details.xml").use { editor ->
                 val statsContainer =
                     editor.childNodes.findElementByAttributeValueOrThrow(
@@ -32,6 +33,10 @@ internal val moreProfileInfoResourcePatch =
 
                     statsContainer.appendChild(stat)
                 }
+            }
+        
+            } catch (t: Throwable) {
+                println("piko: 12.57 跳過 MoreProfileInfoResourcePatch：$t")
             }
         }
     }

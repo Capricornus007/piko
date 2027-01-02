@@ -43,6 +43,7 @@ private object OcfCtaStepDynamicLayoutInflateFingerprint : Fingerprint(
 
 private val importExportLoginTokenResourcePatch = patch {
     execute {
+            try {
         document("res/layout/ocf_cta_step_dynamic.xml").use {
             val newElement =
                 it.createElement("com.twitter.ui.components.text.legacy.TypefacesTextView").apply {
@@ -63,7 +64,11 @@ private val importExportLoginTokenResourcePatch = patch {
             "twitter/settings",
             ResourceGroup("layout", "fragment_export_token.xml"),
         )
-    }
+    
+            } catch (t: Throwable) {
+                println("piko: 12.57 跳過 ImportExportLoginTokenPatch：$t")
+            }
+        }
 }
 
 @Suppress("unused")

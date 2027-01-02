@@ -16,12 +16,17 @@ val tweetInfoEntityPatch =
         description = "For tweet info entity reflection",
     ) {
         execute {
+            try {
             TweetInfoObjectFingerprint.apply {
                 val langStrIndex = stringMatches[1].index
                 method.apply {
                     val fieldName = getInstruction(langStrIndex + 1).fieldExtractor().name
                     TweetLangFingerprint.changeFirstString(fieldName)
                 }
+            }
+        
+            } catch (t: Throwable) {
+                println("piko: 12.57 跳過 TweetInfoEntityPatch：$t")
             }
         }
     }
