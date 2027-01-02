@@ -151,9 +151,11 @@ private fun Method.findTimelineStateConstructorCalls(timelineListDescriptor: Str
             (constructorInstruction to constructor).takeIf {
                 constructor.definingClass == lambdaType &&
                     constructor.name == "<init>" &&
-                    constructorParameters.firstOrNull() == FUNCTION3 &&
+                    // 12.55 前 lambda 建構子以 Function3 開頭；12.57 起同一批參數被包進
+                    // 以 InitializedLazyImpl 開頭的委派物件（如 Lcom/x/urt/ui/h2），
+                    // Function3 與 Modifier 仍在參數列但順序不同，故放寬順序檢查。
+                    constructorParameters.any { it == FUNCTION3 } &&
                     constructorParameters.count { it == timelineListDescriptor } == 1 &&
-                    constructorParameters.none { it == MODIFIER } &&
                     constructorParameters.any { it.startsWith(PAGING_SCOPE) } &&
                     constructorParameters.any { it == FUNCTION1 }
             }
