@@ -391,7 +391,8 @@ private fun injectLabelsAndIcons(contributions: List<PostOptionContribution>) {
     if (row != null) {
         injectDelegatedRowIcons(row, contributions)
     } else {
-        inlineConsumer = resolveIconConsumer(
+        inlineConsumer = try {
+        resolveIconConsumer(
             method = renderer.method,
             startIndex = lookup.resultIndex + 1,
             requiredOpcode = { it == Opcode.INVOKE_STATIC || it == Opcode.INVOKE_STATIC_RANGE },
@@ -434,6 +435,11 @@ private fun injectLabelsAndIcons(contributions: List<PostOptionContribution>) {
                 }
             },
         )
+        } catch (missing: PatchException) {
+            // 12.57 把 icon 包進 wrapper：new-instance o1; invoke-direct o1.<init>(Lcom/x/icons/b;)V，
+            // 再以 Lcom/x/xds/components/q1; 參數傳給列 composable。改在 wrapper 建構子呼叫點掛 hook。
+            resolveWrappedIconConsumer(renderer.method, lookup) ?: throw missing
+        }
         renderer.method.injectRowIconOverrides(inlineConsumer, contributions)
     }
     val consumer = inlineConsumer
@@ -566,6 +572,32 @@ private data class PostOptionsRowIconConsumer(
     val labelRegister: Int,
     val labelFromLookup: Boolean,
 )
+
+private fun resolveWrappedIconConsumer(
+    method: Method,
+    lookup: PostOptionsFeedbackLookup,
+): PostOptionsRowIconConsumer? {
+    val code = method.instructions.toList()
+    val candidates = (lookup.resultIndex + 1 until code.size).mapNotNull { index ->
+        val call = code[index]
+        if (call.opcode != Opcode.INVOKE_DIRECT && call.opcode != Opcode.INVOKE_DIRECT_RANGE) return@mapNotNull null
+        val reference = call.getReference<MethodReference>() ?: return@mapNotNull null
+        if (reference.name != "<init>") return@mapNotNull null
+        val parameters = reference.parameterTypes.map(CharSequence::toString)
+        if (parameters.size != 1 || !parameters[0].startsWith("Lcom/x/icons/")) return@mapNotNull null
+        val slot = call.argumentRegister(reference, 0) ?: return@mapNotNull null
+        PostOptionsRowIconConsumer(
+            index = index,
+            reference = reference.toString(),
+            iconRegister = slot,
+            iconType = parameters[0],
+            actionRegister = lookup.actionRegister,
+            labelRegister = lookup.labelRegister,
+            labelFromLookup = true,
+        )
+    }
+    return requireAtMostOne("NewX wrapped post-options row icon consumer", candidates)
+}
 
 private fun resolveIconConsumer(
     method: Method,
