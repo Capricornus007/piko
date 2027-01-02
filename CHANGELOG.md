@@ -1,3 +1,9 @@
+## [3.15.14](https://github.com/Capricornus007/piko/compare/v3.15.13...v3.15.14) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** 12.57 Round off numbers 移植到 com/x/main/largescreen/s.q ([4b7792e](https://github.com/Capricornus007/piko/commit/4b7792e439f5079c04c26221796ff6516b715e73))
+
 ## [3.15.13](https://github.com/Capricornus007/piko/compare/v3.15.12...v3.15.13) (2027-01-02)
 
 ### 🐛 Bug Fixes

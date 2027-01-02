@@ -15,21 +15,20 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
-import app.morphe.patcher.resource.ResourceType
-import app.morphe.patcher.resourceLiteral
-import com.android.tools.smali.dexlib2.Opcode
 
+// 12.57 (NewX) 的數字縮寫移到 com/x/main/largescreen/s.q(J,Integer,Z)String，
+// 舊的 Lcom/twitter/... 與 abbr_number_* 資源字面指紋已不存在。
 private object RoundOffNumbersFingerprint : Fingerprint(
+    definingClass = "Lcom/x/main/largescreen/s;",
+    name = "q",
     returnType = "Ljava/lang/String;",
-    filters =
+    parameters =
         listOf(
-            resourceLiteral(ResourceType.INTEGER, "abbr_number_divider_billions"),
-            resourceLiteral(ResourceType.INTEGER, "abbr_number_divider_millions"),
-            resourceLiteral(ResourceType.INTEGER, "abbr_number_divider_thousands"),
-            resourceLiteral(ResourceType.STRING, "abbr_number_unit_billions"),
-            resourceLiteral(ResourceType.STRING, "abbr_number_unit_millions"),
-            resourceLiteral(ResourceType.STRING, "abbr_number_unit_thousands"),
+            "J",
+            "Ljava/lang/Integer;",
+            "Z",
         ),
+    strings = listOf("abbreviated0DecimalFormat"),
 )
 
 @Suppress("unused")
@@ -44,19 +43,20 @@ val roundOffNumbersPatch =
 
         execute {
             RoundOffNumbersFingerprint.method.apply {
-                val move_res_obj = instructions.first { it.opcode == Opcode.MOVE_RESULT_OBJECT }.location.index
-                val inv_vir = instructions.last { it.opcode == Opcode.INVOKE_VIRTUAL }
-                val sget_obj = instructions.first { it.opcode == Opcode.SGET_OBJECT }
+                val first = instructions[0]
 
                 addInstructions(
-                    move_res_obj + 1,
+                    0,
                     """
-                    sget-boolean v1, $PREF_DESCRIPTOR;->ROUND_OFF_NUMBERS:Z
-                    if-eqz v1, :cond
-                    goto :here
+                    sget-boolean v0, $PREF_DESCRIPTOR;->ROUND_OFF_NUMBERS:Z
+                    if-eqz v0, :piko_round_off_off
+                    sget-object v0, Lcom/x/main/largescreen/s;->c:Ljava/text/NumberFormat;
+                    if-nez v0, :piko_round_off_off
+                    invoke-virtual {v0, p0, p1}, Ljava/text/NumberFormat;->format(J)Ljava/lang/String;
+                    move-result-object v0
+                    return-object v0
                     """.trimIndent(),
-                    ExternalLabel("here", sget_obj),
-                    ExternalLabel("cond", inv_vir),
+                    ExternalLabel("piko_round_off_off", first),
                 )
 
                 enableSettings("roundOffNumbers")
