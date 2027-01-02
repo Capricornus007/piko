@@ -1,3 +1,9 @@
+## [3.15.15](https://github.com/Capricornus007/piko/compare/v3.15.14...v3.15.15) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Twitter:** 12.57 Enable Undo Posts 移植到 com/x/settings/premium/undopost/d ([dddda17](https://github.com/Capricornus007/piko/commit/dddda17f74707018a407577df0b5edfc949bac83))
+
 ## [3.15.14](https://github.com/Capricornus007/piko/compare/v3.15.13...v3.15.14) (2027-01-02)
 
 ### 🐛 Bug Fixes
