@@ -1,3 +1,12 @@
+## [3.15.3](https://github.com/Capricornus007/piko/compare/v3.15.2...v3.15.3) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **newx:** re-match navbar icon mappers and media-sheet list on 12.57 ([be037d0](https://github.com/Capricornus007/piko/commit/be037d0594864791fb1c3a3fcf5558a4c5096438))
+* **piko:** ImmutableFieldReference 只接受三參數 ([dd46356](https://github.com/Capricornus007/piko/commit/dd463561f76c734ae272c764be722456964eb06a))
+* **Twitter/NewX:** support X 12.57 divider and activated-like tint layouts ([645cd87](https://github.com/Capricornus007/piko/commit/645cd8790d5868547ffbbbef088bb04789215733))
+* **Twitter/NewX:** 適配 12.57 post-options 狀態欄位與雙 PaddingValues 實作 ([1b623a6](https://github.com/Capricornus007/piko/commit/1b623a6de173a99d990e35f7caa3e521f7397e72))
+
 ## [3.15.2](https://github.com/Capricornus007/piko/compare/v3.15.1...v3.15.2) (2026-12-28)
 
 ### 🐛 Bug Fixes
